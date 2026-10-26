@@ -1,0 +1,9 @@
+# Diisi Orang B: validate -> kyverno test -> apply platform -> deploy dev -> deploy prod (approval)
+# Dipicu juga oleh bnpb-app dengan variabel IMAGE_TAG.
+stages: [validate]
+
+validate:
+  stage: validate
+  image: alpine:3.21
+  script:
+    - echo "TODO"

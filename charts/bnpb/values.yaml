@@ -1,4 +1,0 @@
-# image.tag wajib diisi dari pipeline (commit SHA). Tidak ada default latest.
-image:
-  registry: ""   # registry.gitlab.com/<group>/bnpb-app
-  tag: ""

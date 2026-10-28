@@ -1,0 +1,87 @@
+#cloud-config
+# VM runner GitLab. Dua runner di satu manager:
+#   bnpb-protected : Protected di GitLab, hanya job dari branch terlindungi (job OIDC: infra, push image, promosi).
+#                    Seccomp/AppArmor dilonggarkan untuk BuildKit rootless, tetap tanpa privileged.
+#   bnpb           : job merge request (lint, test, validate), tanpa akses OIDC Azure.
+# Token runner diambil dari Key Vault lewat managed identity, tidak ada di cloud-init, state, atau log.
+
+package_update: true
+packages:
+  - docker.io
+  - jq
+  - curl
+
+write_files:
+  - path: /usr/local/sbin/bnpb-runner-setup.sh
+    permissions: "0700"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      GITLAB_URL="${gitlab_url}"
+      RUNNER_IMAGE="gitlab/gitlab-runner:${runner_version}"
+      CLIENT_ID="${identity_client_id}"
+      VAULT="${key_vault_name}"
+
+      # Menunggu sampai secret ada: token boleh diisi ke Key Vault setelah VM dibuat
+      get_secret() {
+        local name="$1" token value
+        while true; do
+          token="$(curl -fsS -H Metadata:true \
+            "http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fvault.azure.net&client_id=$CLIENT_ID" |
+            jq -r .access_token)" || token=""
+          if [ -n "$token" ]; then
+            value="$(curl -fsS -H "Authorization: Bearer $token" \
+              "https://$VAULT.vault.azure.net/secrets/$name?api-version=7.4" | jq -r .value)" || value=""
+            if [ -n "$value" ] && [ "$value" != "null" ]; then
+              printf '%s' "$value"
+              return
+            fi
+          fi
+          echo "menunggu secret $name di $VAULT" >&2
+          sleep 30
+        done
+      }
+
+      systemctl enable --now docker
+
+      if ! docker inspect gitlab-runner >/dev/null 2>&1; then
+        docker volume create gitlab-runner-config >/dev/null
+        docker run -d --name gitlab-runner --restart unless-stopped \
+          -v gitlab-runner-config:/etc/gitlab-runner \
+          -v /var/run/docker.sock:/var/run/docker.sock \
+          "$RUNNER_IMAGE"
+      fi
+
+      registered() {
+        docker exec gitlab-runner grep -q "name = \"$1\"" /etc/gitlab-runner/config.toml 2>/dev/null
+      }
+
+      if ! registered bnpb-protected; then
+        docker exec -e CI_SERVER_TOKEN="$(get_secret ${token_secret_protected})" gitlab-runner \
+          gitlab-runner register --non-interactive \
+          --url "$GITLAB_URL" --name bnpb-protected \
+          --executor docker --docker-image alpine:3.21 --docker-volumes /cache \
+          --docker-security-opt seccomp=unconfined --docker-security-opt apparmor=unconfined
+      fi
+
+      if ! registered bnpb-mr; then
+        docker exec -e CI_SERVER_TOKEN="$(get_secret ${token_secret_mr})" gitlab-runner \
+          gitlab-runner register --non-interactive \
+          --url "$GITLAB_URL" --name bnpb-mr \
+          --executor docker --docker-image alpine:3.21 --docker-volumes /cache
+      fi
+
+      docker exec gitlab-runner sed -i 's/^concurrent = .*/concurrent = 2/' /etc/gitlab-runner/config.toml
+      docker restart gitlab-runner >/dev/null
+      echo "runner bnpb-protected dan bnpb-mr terdaftar"
+
+  # Disk 64 GB cepat penuh oleh image hasil build
+  - path: /etc/cron.daily/docker-prune
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      docker system prune -af --filter "until=72h" >/dev/null 2>&1 || true
+
+runcmd:
+  - /usr/local/sbin/bnpb-runner-setup.sh

@@ -79,3 +79,26 @@ variable "flux_image_reflector_sa" {
   type        = string
   default     = "image-reflector-controller"
 }
+
+variable "runner_vm_size" {
+  description = "Ukuran VM runner. 2 node AKS + runner = 6 vCPU, pas dengan kuota regional"
+  type        = string
+  default     = "Standard_B2as_v2"
+}
+
+variable "runner_gitlab_version" {
+  description = "Versi image gitlab/gitlab-runner"
+  type        = string
+  default     = "v19.2.1"
+}
+
+variable "runner_admin_ssh_public_key" {
+  description = "Public key SSH admin VM runner (bukan rahasia). Port 22 tetap tertutup kecuali runner_ssh_allowed_cidrs diisi"
+  type        = string
+}
+
+variable "runner_ssh_allowed_cidrs" {
+  description = "CIDR yang boleh SSH ke VM runner untuk debugging darurat. Kosong = port 22 tertutup"
+  type        = list(string)
+  default     = []
+}

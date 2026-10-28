@@ -63,3 +63,12 @@ output "key_vault_ops" {
   description = "Key Vault infra (token runner)"
   value       = azurerm_key_vault.ops.name
 }
+
+output "runner_vm_name" {
+  value = azurerm_linux_virtual_machine.runner.name
+}
+
+output "runner_public_ip" {
+  description = "IP keluar runner (koneksi masuk ditolak NSG)"
+  value       = azurerm_public_ip.runner.ip_address
+}

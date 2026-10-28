@@ -40,7 +40,7 @@ if ! "$BIN/kyverno" version 2>/dev/null | grep -q "${KYVERNO_VERSION#v}"; then
   chmod +x "$BIN/kyverno"
 fi
 
-tofu version | head -1
-kubectl version --client | head -1
+tofu version | sed -n 1p
+kubectl version --client | sed -n 1p
 helm version --short
-kyverno version | head -1
+kyverno version | sed -n 1p

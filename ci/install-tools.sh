@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-if ! command -v tar >/dev/null 2>&1 || ! command -v gzip >/dev/null 2>&1; then
-  tdnf install -y -q tar gzip
+if ! command -v tar >/dev/null 2>&1 || ! command -v gzip >/dev/null 2>&1 || ! command -v diff >/dev/null 2>&1; then
+  tdnf install -y -q tar gzip diffutils
 fi
 
 TOFU_VERSION="${TOFU_VERSION:-1.13.2}"

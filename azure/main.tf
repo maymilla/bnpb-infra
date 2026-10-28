@@ -46,7 +46,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
   }
 
   role_based_access_control_enabled = true
-  local_account_disabled = false
+  local_account_disabled            = false
 
   oidc_issuer_enabled       = true
   workload_identity_enabled = true

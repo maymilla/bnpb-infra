@@ -39,7 +39,7 @@ resource "kubectl_manifest" "secret_provider_class" {
         clientID       = var.app_identity_client_ids[each.key]
         keyvaultName   = var.key_vaults[each.key]
         tenantId       = var.tenant_id
-        objects = yamlencode({ array = [for o in local.secret_objects : yamlencode(o)] })
+        objects        = yamlencode({ array = [for o in local.secret_objects : yamlencode(o)] })
       }
       secretObjects = [{
         secretName = "bnpb-secrets"

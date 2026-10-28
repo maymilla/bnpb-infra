@@ -99,7 +99,7 @@ Deploy ulang atau rollback: **Build → Pipelines → Run pipeline** di `main` d
    ```bash
    LOCATION=<region yang diizinkan> bash bootstrap/azure-bootstrap.sh
    ```
-3. **CI variable grup** dari output bootstrap: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `TF_VAR_secret_admin_object_ids`.
+3. **CI variable grup** dari output bootstrap: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `TF_VAR_secret_admin_object_ids`. Opsional: `DOCKERHUB_USERNAME` dan `DOCKERHUB_TOKEN` (Masked) kalau `mirror-images` kena batas pull Docker Hub.
 4. **GitLab:**
    - Protect `main` di bnpb-infra dan bnpb-app.
    - bnpb-infra → Settings → CI/CD → Variables → "Minimum role to use pipeline variables" = Developer.

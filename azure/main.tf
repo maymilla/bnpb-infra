@@ -12,7 +12,7 @@ resource "azurerm_container_registry" "acr" {
   resource_group_name = local.rg
   location            = local.location
   sku                 = "Basic"
-  admin_enabled       = false # login hanya lewat identity, tanpa username/password
+  admin_enabled       = false
 }
 
 resource "azurerm_kubernetes_cluster" "aks" {

@@ -37,8 +37,8 @@ put mongo-root-password "$(rand)"
 put mongo-app-username bnpb_app
 put mongo-app-password "$(rand)"
 put bmkg-api-key "$(rand)"
-put pvmbg-token "pvmbg_v1.$(rand)"      # pvmbg-mock mewajibkan awalan pvmbg_v1.
-put pvmbg-admin-token "$(rand)"         # harus berbeda dari pvmbg-token
+put pvmbg-token "pvmbg_v1.$(rand)"
+put pvmbg-admin-token "$(rand)"
 put client-media-id media-press
 put client-media-secret "$(rand)"
 put client-field-id field-basarnas

@@ -4,7 +4,7 @@ LOCATION="${LOCATION:?isi LOCATION, misalnya: LOCATION=southeastasia bash azure-
 RG="${RG:-rg-bnpb-tubes1}"
 IDENTITY="${IDENTITY:-id-bnpb-gitlab}"
 GITLAB_URL="${GITLAB_URL:-https://gitlab-edu.itb.ac.id}"
-GITLAB_GROUP="${GITLAB_GROUP:-if4054-g06-tubes1}"   # path grup persis seperti di URL GitLab
+GITLAB_GROUP="${GITLAB_GROUP:-if4054-g06-tubes1}"
 PROJECTS="${PROJECTS:-bnpb-infra bnpb-app}"
 BRANCH="${BRANCH:-main}"
 

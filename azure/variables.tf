@@ -18,7 +18,7 @@ variable "kubernetes_version" {
 variable "node_vm_size" {
   description = "Ukuran VM node. Cek ketersediaan di region: az vm list-skus -l <region> --size Standard_B -o table"
   type        = string
-  default     = "Standard_B2as_v2" # 2 vCPU, 8 GiB
+  default     = "Standard_B2as_v2"
 }
 
 variable "node_count" {

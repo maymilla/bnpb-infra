@@ -41,7 +41,7 @@ default:
 
 .deploy_rules:
   rules:
-    - if: $IMAGE_TAG && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $IMAGE_TAG != "" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 validate:
   stage: validate
@@ -116,7 +116,7 @@ deploy-prod:
   extends: [.azure_job]
   needs: [deploy-dev]
   rules:
-    - if: $IMAGE_TAG && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $IMAGE_TAG != "" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
       allow_failure: false
   resource_group: bnpb-deploy-prod

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+if ! command -v tar >/dev/null 2>&1 || ! command -v gzip >/dev/null 2>&1; then
+  tdnf install -y -q tar gzip
+fi
 
 TOFU_VERSION="${TOFU_VERSION:-1.13.2}"
 KUBECTL_VERSION="${KUBECTL_VERSION:-v1.35.8}"

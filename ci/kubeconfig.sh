@@ -27,8 +27,11 @@ export AKS_RG AKS_NAME
 export KUBECONFIG="${KUBECONFIG:-$CI_PROJECT_DIR/.kube/config}"
 export TF_VAR_kubeconfig_path="$KUBECONFIG"
 mkdir -p "$(dirname "$KUBECONFIG")"
+# Tanpa --admin: local account AKS dimatikan, akses lewat Entra ID + Azure RBAC.
+# kubelogin memakai sesi az login (OIDC) job ini, jadi tokennya berumur pendek dan tidak disimpan.
 az aks get-credentials --resource-group "$AKS_RG" --name "$AKS_NAME" \
-  --admin --file "$KUBECONFIG" --overwrite-existing --output none
+  --file "$KUBECONFIG" --overwrite-existing --output none
+kubelogin convert-kubeconfig -l azurecli --kubeconfig "$KUBECONFIG"
 chmod 600 "$KUBECONFIG"
 
 echo "Cluster $AKS_NAME, IP ingress $INGRESS_IP, registry $ACR_LOGIN_SERVER"

@@ -44,3 +44,22 @@ output "app_identity_client_ids" {
   description = "Client ID identity aplikasi per environment, dipasang di anotasi ServiceAccount"
   value       = { for k, v in azurerm_user_assigned_identity.app : k => v.client_id }
 }
+
+output "aks_id" {
+  value = azurerm_kubernetes_cluster.aks.id
+}
+
+output "app_push_client_id" {
+  description = "Client ID identity pipeline bnpb-app (AZURE_APP_PUSH_CLIENT_ID di CI variable bnpb-app)"
+  value       = azurerm_user_assigned_identity.app_push.client_id
+}
+
+output "flux_identity_client_id" {
+  description = "Client ID identity Flux image-reflector-controller, dipasang di anotasi ServiceAccount-nya"
+  value       = azurerm_user_assigned_identity.flux.client_id
+}
+
+output "key_vault_ops" {
+  description = "Key Vault infra (token runner)"
+  value       = azurerm_key_vault.ops.name
+}

@@ -16,6 +16,7 @@ DELEGABLE_ROLES=(
   "Key Vault Secrets Officer"
   "Azure Kubernetes Service RBAC Cluster Admin"
   "Azure Kubernetes Service RBAC Writer"
+  "Azure Kubernetes Service Cluster User Role"
   "Network Contributor"
 )
 BRANCH="${BRANCH:-main}"

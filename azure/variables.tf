@@ -51,7 +51,31 @@ variable "app_service_account" {
 }
 
 variable "secret_admin_object_ids" {
-  description = "Object ID akun Entra anggota kelompok yang boleh mengisi secret (az ad signed-in-user show --query id -o tsv)"
+  description = "Object ID akun Entra anggota kelompok (az ad signed-in-user show --query id -o tsv). Boleh mengisi Key Vault dan menjadi admin Kubernetes lewat Azure RBAC"
   type        = list(string)
   default     = []
+}
+
+variable "pipeline_identity_name" {
+  description = "Managed identity pipeline bnpb-infra buatan bootstrap. Diberi akses admin Kubernetes lewat Azure RBAC"
+  type        = string
+  default     = "id-bnpb-gitlab"
+}
+
+variable "gitlab_url" {
+  description = "URL instance GitLab, dipakai sebagai issuer dan audience OIDC"
+  type        = string
+  default     = "https://gitlab-edu.itb.ac.id"
+}
+
+variable "gitlab_group" {
+  description = "Path group GitLab. Kalau group di-rename, federated credential harus ikut diperbarui"
+  type        = string
+  default     = "if4054-g06-tubes1"
+}
+
+variable "flux_image_reflector_sa" {
+  description = "ServiceAccount Flux image-reflector-controller di namespace flux-system"
+  type        = string
+  default     = "image-reflector-controller"
 }

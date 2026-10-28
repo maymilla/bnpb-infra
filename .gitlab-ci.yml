@@ -1,14 +1,18 @@
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "web"
 
-stages: [validate, azure, platform, smoke]
+stages: [validate, azure, platform, smoke, deploy-dev, deploy-prod]
 
 variables:
-  TF_VAR_resource_group_name: $AZURE_RESOURCE_GROUP
   KUBECONFIG: $CI_PROJECT_DIR/.kube/config
+  TF_VAR_resource_group_name: $AZURE_RESOURCE_GROUP
+  IMAGE_TAG:
+    value: ""
+    description: "Commit SHA image aplikasi (dari bnpb-app). Kosong = pipeline infrastruktur saja."
 
 default:
   image: mcr.microsoft.com/azure-cli:2.91.0
@@ -26,33 +30,53 @@ default:
   before_script:
     - source ci/install-tools.sh
     - source ci/azure-login.sh
+
+.infra_rules:
   rules:
+    - if: $IMAGE_TAG
+      when: never
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "web"
 
+.deploy_rules:
+  rules:
+    - if: $IMAGE_TAG && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
 validate:
   stage: validate
+  rules:
+    - if: $IMAGE_TAG
+      when: never
+    - when: on_success
   script:
+    - for f in ci/*.sh bootstrap/*.sh policies/*.sh; do bash -n "$f"; done
     - tofu fmt -check -recursive -diff
     - tofu -chdir=azure init -backend=false
     - tofu -chdir=azure validate
     - tofu -chdir=platform init -backend=false
     - tofu -chdir=platform validate
-    - for f in ci/*.sh bootstrap/*.sh policies/*.sh; do bash -n "$f"; done
     - bash policies/test.sh
 
 azure:
   stage: azure
-  extends: .azure_job
+  extends: [.azure_job, .infra_rules]
   script:
     - bash ci/tofu.sh azure init
     - bash ci/tofu.sh azure plan -out=plan.cache
     - bash ci/tofu.sh azure apply plan.cache
     - bash ci/tofu.sh azure output
 
+mirror-images:
+  stage: azure
+  extends: [.azure_job, .infra_rules]
+  needs: [azure]
+  script:
+    - bash ci/tofu.sh azure init >/dev/null
+    - bash ci/mirror-images.sh
+
 platform:
   stage: platform
-  extends: [.azure_job]
+  extends: [.azure_job, .infra_rules]
   needs: [azure]
   script:
     - source ci/kubeconfig.sh
@@ -68,3 +92,42 @@ smoke:
   script:
     - source ci/kubeconfig.sh
     - bash ci/smoke.sh
+
+deploy-dev:
+  stage: deploy-dev
+  extends: [.azure_job, .deploy_rules]
+  resource_group: bnpb-deploy-dev
+  environment:
+    name: dev
+    url: $APP_URL
+    deployment_tier: development
+  script:
+    - source ci/kubeconfig.sh
+    - bash ci/tofu.sh platform init >/dev/null
+    - bash ci/deploy.sh dev
+    - bash ci/check-app.sh dev
+  artifacts:
+    reports:
+      dotenv: deploy.env
+
+deploy-prod:
+  stage: deploy-prod
+  extends: [.azure_job]
+  needs: [deploy-dev]
+  rules:
+    - if: $IMAGE_TAG && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+  resource_group: bnpb-deploy-prod
+  environment:
+    name: prod
+    url: $APP_URL
+    deployment_tier: production
+  script:
+    - source ci/kubeconfig.sh
+    - bash ci/tofu.sh platform init >/dev/null
+    - bash ci/deploy.sh prod
+    - bash ci/check-app.sh prod
+  artifacts:
+    reports:
+      dotenv: deploy.env

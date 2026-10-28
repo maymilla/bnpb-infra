@@ -45,7 +45,7 @@ Infrastruktur, Kubernetes, Kyverno, dan dokumentasi desain untuk BNPB Hazard Gat
 | Keputusan | Alasan |
 | --- | --- |
 | AKS tier Free, Kubernetes 1.35 | Control plane gratis. 1.35 adalah versi tertinggi yang didukung Kyverno 1.19. |
-| Login OIDC dengan managed identity | Tidak ada password Azure di GitLab. Token hanya diterima dari branch `main` bnpb-infra dan bnpb-app. |
+| Login OIDC dengan managed identity | Tidak ada password Azure di GitLab. `id-bnpb-gitlab` hanya menerima token dari branch `main` bnpb-infra. Hak RBAC Administrator-nya dibatasi kondisi ABAC ke role tertentu, jadi tidak bisa menaikkan haknya sendiri. |
 | Hak pipeline dibatasi ke satu resource group | Pipeline tidak bisa menyentuh resource lain di subscription. |
 | ACR Basic, admin user mati | Image hanya dari registry sendiri. AKS menarik lewat identity, tanpa pull secret. |
 | Image pihak ketiga di-mirror dengan `az acr import` | Kyverno menolak registry luar. `az acr import` tidak memakai ACR Tasks yang diblokir di langganan kredit gratis. |
@@ -97,7 +97,7 @@ Deploy ulang atau rollback: **Build → Pipelines → Run pipeline** di `main` d
 1. **OIDC.** Buka `https://gitlab-edu.itb.ac.id/.well-known/openid-configuration` dari jaringan luar kampus. Harus terbuka.
 2. **Bootstrap** (pemilik subscription, sekali, di Azure Cloud Shell mode Bash):
    ```bash
-   LOCATION=<region yang diizinkan> bash bootstrap/azure-bootstrap.sh
+   bash bootstrap/azure-bootstrap.sh   # default LOCATION=eastasia
    ```
 3. **CI variable grup** dari output bootstrap: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `TF_VAR_secret_admin_object_ids`.
 4. **GitLab:**

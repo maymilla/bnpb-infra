@@ -109,7 +109,7 @@ POLICIES = [
     "bnpb-require-min-replicas",
     "bnpb-require-hpa",
 ]
-POD_LEVEL = POLICIES[:6]  # juga berlaku untuk Job dan Pod
+POD_LEVEL = POLICIES[:6]
 
 
 def main():

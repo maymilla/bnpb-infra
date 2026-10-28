@@ -1,9 +1,46 @@
-# Diisi Orang B: validate -> kyverno test -> apply platform -> deploy dev -> deploy prod (approval)
-# Dipicu juga oleh bnpb-app dengan variabel IMAGE_TAG.
-stages: [validate]
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+stages: [validate, azure]
+
+variables:
+  TF_VAR_resource_group_name: $AZURE_RESOURCE_GROUP
+
+default:
+  image: mcr.microsoft.com/azure-cli:2.91.0
+  before_script:
+    - source ci/install-tools.sh
+  cache:
+    key: tools-v1
+    paths: [.bin/]
+
+.azure_job:
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: https://gitlab-edu.itb.ac.id
+  resource_group: bnpb-azure
+  before_script:
+    - source ci/install-tools.sh
+    - source ci/azure-login.sh
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
 
 validate:
   stage: validate
-  image: alpine:3.21
   script:
-    - echo "TODO"
+    - tofu fmt -check -recursive -diff
+    - tofu -chdir=azure init -backend=false
+    - tofu -chdir=azure validate
+
+azure:
+  stage: azure
+  extends: .azure_job
+  script:
+    - bash ci/tofu.sh azure init
+    - bash ci/tofu.sh azure plan -out=plan.cache
+    - bash ci/tofu.sh azure apply plan.cache
+    - bash ci/tofu.sh azure output

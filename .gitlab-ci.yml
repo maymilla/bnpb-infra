@@ -4,10 +4,11 @@ workflow:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "web"
 
-stages: [validate, azure]
+stages: [validate, azure, platform, smoke]
 
 variables:
   TF_VAR_resource_group_name: $AZURE_RESOURCE_GROUP
+  KUBECONFIG: $CI_PROJECT_DIR/.kube/config
 
 default:
   image: mcr.microsoft.com/azure-cli:2.91.0
@@ -35,6 +36,8 @@ validate:
     - tofu fmt -check -recursive -diff
     - tofu -chdir=azure init -backend=false
     - tofu -chdir=azure validate
+    - tofu -chdir=platform init -backend=false
+    - tofu -chdir=platform validate
 
 azure:
   stage: azure
@@ -44,3 +47,22 @@ azure:
     - bash ci/tofu.sh azure plan -out=plan.cache
     - bash ci/tofu.sh azure apply plan.cache
     - bash ci/tofu.sh azure output
+
+platform:
+  stage: platform
+  extends: [.azure_job]
+  needs: [azure]
+  script:
+    - source ci/kubeconfig.sh
+    - bash ci/tofu.sh platform init
+    - bash ci/tofu.sh platform plan -out=plan.cache
+    - bash ci/tofu.sh platform apply plan.cache
+    - bash ci/tofu.sh platform output
+
+smoke:
+  stage: smoke
+  extends: [.azure_job, .infra_rules]
+  needs: [platform]
+  script:
+    - source ci/kubeconfig.sh
+    - bash ci/smoke.sh

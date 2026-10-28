@@ -1,7 +1,11 @@
 .env
 *.pem
 *.key
-.kube/ 
+kubeconfig
+*.kubeconfig
 *.tfstate
 *.tfstate.*
 .terraform/
+.kube/
+.bin/
+plan.cache

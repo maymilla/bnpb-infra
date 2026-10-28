@@ -1,0 +1,10 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+metadata:
+  name: bnpb-namespaces
+namespaceSelector:
+- name: bnpb-dev
+  labels:
+    bnpb.io/env: dev
+- name: traefik
+  labels: {}

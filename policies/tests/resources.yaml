@@ -1,0 +1,782 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-app
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: good-app
+  template:
+    metadata:
+      labels:
+        app: good-app
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-run-as-root
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-run-as-root
+  template:
+    metadata:
+      labels:
+        app: bad-run-as-root
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: false
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-init-as-root
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-init-as-root
+  template:
+    metadata:
+      labels:
+        app: bad-init-as-root
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+      initContainers:
+      - name: init-root
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: false
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-writable-rootfs
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-writable-rootfs
+  template:
+    metadata:
+      labels:
+        app: bad-writable-rootfs
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: false
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-privilege-escalation
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-privilege-escalation
+  template:
+    metadata:
+      labels:
+        app: bad-privilege-escalation
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: true
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-no-limits
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-no-limits
+  template:
+    metadata:
+      labels:
+        app: bad-no-limits
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-no-memory-limit
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-no-memory-limit
+  template:
+    metadata:
+      labels:
+        app: bad-no-memory-limit
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-dockerhub-image
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-dockerhub-image
+  template:
+    metadata:
+      labels:
+        app: bad-dockerhub-image
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: docker.io/library/nginx:1.27
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-lookalike-registry
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-lookalike-registry
+  template:
+    metadata:
+      labels:
+        app: bad-lookalike-registry
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX.evil.example/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-latest-tag
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-latest-tag
+  template:
+    metadata:
+      labels:
+        app: bad-latest-tag
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:latest
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-no-tag
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-no-tag
+  template:
+    metadata:
+      labels:
+        app: bad-no-tag
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-no-liveness
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-no-liveness
+  template:
+    metadata:
+      labels:
+        app: bad-no-liveness
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-no-readiness
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-no-readiness
+  template:
+    metadata:
+      labels:
+        app: bad-no-readiness
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-zero-replicas
+  namespace: bnpb-dev
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: bad-zero-replicas
+  template:
+    metadata:
+      labels:
+        app: bad-zero-replicas
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-no-hpa
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-no-hpa
+  template:
+    metadata:
+      labels:
+        app: bad-no-hpa
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: good-mongodb
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: good-mongodb
+  template:
+    metadata:
+      labels:
+        app: good-mongodb
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+  serviceName: good-mongodb
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: good-kafka-init
+  namespace: bnpb-dev
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+      restartPolicy: OnFailure
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bad-job-as-root
+  namespace: bnpb-dev
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: false
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+      restartPolicy: OnFailure
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod-dockerhub
+  namespace: bnpb-dev
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+  containers:
+  - name: app
+    image: nginx:1.27
+    securityContext:
+      runAsNonRoot: true
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 250m
+        memory: 128Mi
+    livenessProbe:
+      httpGet:
+        path: /health
+        port: 8080
+    readinessProbe:
+      httpGet:
+        path: /health
+        port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: outside-traefik
+  namespace: traefik
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: outside-traefik
+  template:
+    metadata:
+      labels:
+        app: outside-traefik
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: docker.io/traefik:v3.7.13
+        securityContext: {}
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080

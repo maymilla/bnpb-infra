@@ -1,0 +1,36 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: bnpb-require-hpa
+  annotations:
+    policies.kyverno.io/title: Deployment wajib punya HPA
+    bnpb.io/ketentuan: "3c. Setiap deployment scale up otomatis ketika jumlah request meningkat"
+    policies.kyverno.io/description: >-
+      Setiap Deployment harus sudah punya HorizontalPodAutoscaler di namespace yang sama yang menargetkannya. StatefulSet (Kafka dan MongoDB) sengaja tidak diperiksa: menambah replika komponen stateful tanpa replikasi data akan memecah data, jadi keduanya berjalan 1 replika. HPA dibuat sebelum Deployment (hook pre-install/pre-upgrade di chart), karena Helm biasa membuat Deployment lebih dulu.
+spec:
+  validationActions: [Deny]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: bnpb.io/env
+          operator: Exists
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments]
+  variables:
+    - name: hpas
+      expression: >-
+        resource.List('autoscaling/v2', 'horizontalpodautoscalers', object.metadata.namespace).items.orValue([])
+  validations:
+    - expression: >-
+        variables.hpas.exists(h,
+          h.spec.scaleTargetRef.kind == 'Deployment' &&
+          h.spec.scaleTargetRef.name == object.metadata.name)
+      messageExpression: >-
+        'Deployment ' + object.metadata.name + ' wajib punya HorizontalPodAutoscaler di namespace ' +
+        object.metadata.namespace + ' dengan scaleTargetRef ke Deployment ini.'

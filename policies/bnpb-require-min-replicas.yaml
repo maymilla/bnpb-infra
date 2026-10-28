@@ -1,0 +1,27 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: bnpb-require-min-replicas
+  annotations:
+    policies.kyverno.io/title: Minimal 1 replika
+    bnpb.io/ketentuan: "3c. Setiap deployment memiliki minimal 1 replika"
+    policies.kyverno.io/description: >-
+      Deployment dan StatefulSet tidak boleh menyetel replicas di bawah 1. Kalau replicas tidak diisi, Kubernetes memakai 1.
+spec:
+  validationActions: [Deny]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: bnpb.io/env
+          operator: Exists
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments, statefulsets]
+  validations:
+    - expression: "object.spec.?replicas.orValue(1) >= 1"
+      messageExpression: "'replicas minimal 1, tetapi diisi ' + string(object.spec.replicas)"

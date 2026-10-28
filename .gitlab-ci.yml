@@ -38,6 +38,8 @@ validate:
     - tofu -chdir=azure validate
     - tofu -chdir=platform init -backend=false
     - tofu -chdir=platform validate
+    - for f in ci/*.sh bootstrap/*.sh policies/*.sh; do bash -n "$f"; done
+    - bash policies/test.sh
 
 azure:
   stage: azure

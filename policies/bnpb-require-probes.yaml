@@ -1,0 +1,30 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: bnpb-require-probes
+  annotations:
+    policies.kyverno.io/title: Wajib liveness dan readiness probe
+    bnpb.io/ketentuan: "3c. Setiap deployment memiliki liveness probe dan readiness probe"
+    policies.kyverno.io/description: >-
+      Setiap container di Deployment dan StatefulSet harus punya livenessProbe dan readinessProbe. initContainers dan Job tidak diperiksa karena memang berhenti setelah selesai.
+spec:
+  validationActions: [Deny]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: bnpb.io/env
+          operator: Exists
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments, statefulsets]
+  validations:
+    - expression: >-
+        object.spec.template.spec.containers.all(c, has(c.livenessProbe) && has(c.readinessProbe))
+      messageExpression: >-
+        'Setiap container wajib punya livenessProbe dan readinessProbe. Container yang melanggar: ' +
+        object.spec.template.spec.containers.filter(c, !(has(c.livenessProbe) && has(c.readinessProbe))).map(c, c.name).join(', ')

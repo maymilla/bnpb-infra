@@ -1,0 +1,1039 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: bnpb-policies
+policies:
+- ../bnpb-require-run-as-nonroot.yaml
+- ../bnpb-require-ro-rootfs.yaml
+- ../bnpb-disallow-privilege-escalation.yaml
+- ../bnpb-require-resource-limits.yaml
+- ../bnpb-restrict-image-registries.yaml
+- ../bnpb-disallow-latest-tag.yaml
+- ../bnpb-require-probes.yaml
+- ../bnpb-require-min-replicas.yaml
+- ../bnpb-require-hpa.yaml
+resources:
+- resources.yaml
+context: context.yaml
+variables: values.yaml
+results:
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - good-app
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - good-app
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - good-app
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - good-app
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - good-app
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - good-app
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - good-app
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - good-app
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - good-app
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-run-as-root
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-run-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-run-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-run-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-run-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-run-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-run-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-run-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-run-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-init-as-root
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-init-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-init-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-init-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-init-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-init-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-init-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-init-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-init-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-writable-rootfs
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-writable-rootfs
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-writable-rootfs
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-writable-rootfs
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-writable-rootfs
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-writable-rootfs
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-writable-rootfs
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-writable-rootfs
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-writable-rootfs
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-privilege-escalation
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-privilege-escalation
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-privilege-escalation
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-privilege-escalation
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-privilege-escalation
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-privilege-escalation
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-privilege-escalation
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-privilege-escalation
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-privilege-escalation
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-no-limits
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-no-limits
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-no-limits
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-no-limits
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-no-limits
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-no-limits
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-no-limits
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-no-limits
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-no-limits
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-no-memory-limit
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-no-memory-limit
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-no-memory-limit
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-no-memory-limit
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-no-memory-limit
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-no-memory-limit
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-no-memory-limit
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-no-memory-limit
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-no-memory-limit
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-dockerhub-image
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-dockerhub-image
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-dockerhub-image
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-dockerhub-image
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-dockerhub-image
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-dockerhub-image
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-dockerhub-image
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-dockerhub-image
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-dockerhub-image
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-lookalike-registry
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-lookalike-registry
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-lookalike-registry
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-lookalike-registry
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-lookalike-registry
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-lookalike-registry
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-lookalike-registry
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-lookalike-registry
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-lookalike-registry
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-latest-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-latest-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-latest-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-latest-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-latest-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-latest-tag
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-latest-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-latest-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-latest-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-no-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-no-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-no-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-no-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-no-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-no-tag
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-no-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-no-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-no-tag
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-no-liveness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-no-liveness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-no-liveness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-no-liveness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-no-liveness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-no-liveness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-no-liveness
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-no-liveness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-no-liveness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-no-readiness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-no-readiness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-no-readiness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-no-readiness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-no-readiness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-no-readiness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-no-readiness
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-no-readiness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-no-readiness
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-zero-replicas
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-zero-replicas
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-zero-replicas
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-zero-replicas
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-zero-replicas
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-zero-replicas
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-zero-replicas
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-zero-replicas
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-zero-replicas
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - bad-no-hpa
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-no-hpa
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-no-hpa
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-no-hpa
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-no-hpa
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-no-hpa
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-no-hpa
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-no-hpa
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-no-hpa
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: StatefulSet
+  resources:
+  - good-mongodb
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: StatefulSet
+  resources:
+  - good-mongodb
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: StatefulSet
+  resources:
+  - good-mongodb
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: StatefulSet
+  resources:
+  - good-mongodb
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: StatefulSet
+  resources:
+  - good-mongodb
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: StatefulSet
+  resources:
+  - good-mongodb
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: StatefulSet
+  resources:
+  - good-mongodb
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: StatefulSet
+  resources:
+  - good-mongodb
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Job
+  resources:
+  - good-kafka-init
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Job
+  resources:
+  - good-kafka-init
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Job
+  resources:
+  - good-kafka-init
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Job
+  resources:
+  - good-kafka-init
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Job
+  resources:
+  - good-kafka-init
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Job
+  resources:
+  - good-kafka-init
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Job
+  resources:
+  - bad-job-as-root
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Job
+  resources:
+  - bad-job-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Job
+  resources:
+  - bad-job-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Job
+  resources:
+  - bad-job-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Job
+  resources:
+  - bad-job-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Job
+  resources:
+  - bad-job-as-root
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Pod
+  resources:
+  - bad-pod-dockerhub
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Pod
+  resources:
+  - bad-pod-dockerhub
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Pod
+  resources:
+  - bad-pod-dockerhub
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Pod
+  resources:
+  - bad-pod-dockerhub
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Pod
+  resources:
+  - bad-pod-dockerhub
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Pod
+  resources:
+  - bad-pod-dockerhub
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
+  - outside-traefik
+  result: skip
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - outside-traefik
+  result: skip
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - outside-traefik
+  result: skip
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - outside-traefik
+  result: skip
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - outside-traefik
+  result: skip
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - outside-traefik
+  result: skip
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - outside-traefik
+  result: skip
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - outside-traefik
+  result: skip
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - outside-traefik
+  result: skip

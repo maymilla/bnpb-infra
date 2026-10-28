@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Menjalankan OpenTofu untuk satu modul, dengan state GitLab bernama sama dengan modulnya.
-#   bash ci/tofu.sh azure plan      -> state "azure"
-#   bash ci/tofu.sh platform apply  -> state "platform"
 set -euo pipefail
 
 MODULE="${1:?nama modul: azure atau platform}"

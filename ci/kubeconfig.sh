@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 bash ci/tofu.sh azure init >/dev/null
 out() { bash ci/tofu.sh azure output -raw "$1"; }
 

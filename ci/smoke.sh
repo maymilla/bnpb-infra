@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Pemeriksaan setelah apply infrastruktur. Butuh "source ci/kubeconfig.sh" sebelumnya.
 set -euo pipefail
 
 echo "== Node"

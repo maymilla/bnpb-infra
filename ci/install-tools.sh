@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Memasang alat versi terkunci ke .bin/ (di-cache antar job): OpenTofu, kubectl, Helm, Kyverno CLI.
-# Dipanggil dengan "source", supaya PATH ikut berubah di job. Skrip ini sengaja tidak
-# mengubah "set -e" milik job: GitLab sudah menghentikan job saat ada perintah gagal.
-#
-# Image job (mcr.microsoft.com/azure-cli) sudah berisi az, bash, curl, dan tar.
 
 TOFU_VERSION="${TOFU_VERSION:-1.13.2}"
 KUBECTL_VERSION="${KUBECTL_VERSION:-v1.35.8}"

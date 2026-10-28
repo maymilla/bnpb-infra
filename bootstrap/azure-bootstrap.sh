@@ -19,7 +19,7 @@ curl -fsS "$GITLAB_URL/.well-known/openid-configuration" >/dev/null \
   || { echo "GAGAL: $GITLAB_URL/.well-known/openid-configuration tidak bisa dibuka dari Azure. OIDC tidak akan bekerja."; exit 1; }
 
 log "Registrasi resource provider"
-for ns in Microsoft.ContainerService Microsoft.ContainerRegistry Microsoft.Network Microsoft.Compute Microsoft.ManagedIdentity; do
+for ns in Microsoft.ContainerService Microsoft.ContainerRegistry Microsoft.Network Microsoft.Compute Microsoft.ManagedIdentity Microsoft.KeyVault; do
   az provider register --namespace "$ns" --wait
 done
 

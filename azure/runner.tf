@@ -1,3 +1,7 @@
+# DINONAKTIFKAN: gitlab-edu memutus PUT/DELETE dari luar jaringan ITB (diuji dari Azure Cloud Shell),
+# jadi runner di Azure tidak bisa mengirim status job. Aktifkan lagi (hapus /* */ di sini, di
+# variables.tf, dan di outputs.tf) kalau IP Azure sudah di-whitelist admin gitlab-edu.
+/*
 # VM runner GitLab di luar cluster yang dikelolanya. Token runner tidak lewat OpenTofu:
 # disimpan manual di Key Vault ops, lalu diambil cloud-init lewat managed identity VM.
 # Perubahan cloud-init membuat VM dibuat ulang (immutable), bukan diubah lewat SSH.
@@ -122,3 +126,4 @@ resource "azurerm_linux_virtual_machine" "runner" {
   # Identity harus sudah bisa membaca Key Vault saat cloud-init berjalan
   depends_on = [azurerm_role_assignment.runner_ops_secrets]
 }
+*/

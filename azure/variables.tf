@@ -80,6 +80,8 @@ variable "flux_image_reflector_sa" {
   default     = "image-reflector-controller"
 }
 
+# Dinonaktifkan bersama runner.tf
+/*
 variable "runner_vm_size" {
   description = "Ukuran VM runner. 2 node AKS + runner = 6 vCPU, pas dengan kuota regional"
   type        = string
@@ -102,3 +104,4 @@ variable "runner_ssh_allowed_cidrs" {
   type        = list(string)
   default     = []
 }
+*/

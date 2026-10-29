@@ -7,7 +7,7 @@ metadata:
   namespace: flux-system
 spec:
   type: gitlab
-  address: https://gitlab-edu.itb.ac.id/if4054-g06-tubes1/bnpb-infra
+  address: https://gitlab-edu.itb.ac.id/IF4054-2026-T1-13523050-13523058/bnpb-infra
   secretRef:
     name: gitlab-commit-status
 ---

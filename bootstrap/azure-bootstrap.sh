@@ -5,7 +5,7 @@ LOCATION="${LOCATION:-eastasia}"
 RG="${RG:-rg-bnpb-tubes1}"
 IDENTITY="${IDENTITY:-id-bnpb-gitlab}"
 GITLAB_URL="${GITLAB_URL:-https://gitlab-edu.itb.ac.id}"
-GITLAB_GROUP="${GITLAB_GROUP:-if4054-g06-tubes1}"
+GITLAB_GROUP="${GITLAB_GROUP:-IF4054-2026-T1-13523050-13523058}"
 # Hanya bnpb-infra. Pipeline bnpb-app memakai identity sendiri (AcrPush saja) dari azure/
 PROJECTS="${PROJECTS:-bnpb-infra}"
 # Role yang boleh diberikan identity ini lewat RBAC Administrator (dipakai OpenTofu di azure/)
@@ -79,11 +79,16 @@ echo "  $RBAC_ADMIN hanya untuk: ${DELEGABLE_ROLES[*]}"
 log "Federated credential untuk branch $BRANCH"
 for p in $PROJECTS; do
   name="gitlab-${p}-${BRANCH}"
-  if ! az identity federated-credential show --name "$name" --identity-name "$IDENTITY" -g "$RG" >/dev/null 2>&1; then
+  subject="project_path:${GITLAB_GROUP}/${p}:ref_type:branch:ref:${BRANCH}"
+  current="$(az identity federated-credential show --name "$name" --identity-name "$IDENTITY" -g "$RG" --query subject -o tsv 2>/dev/null || true)"
+  if [ -z "$current" ]; then
     az identity federated-credential create --name "$name" --identity-name "$IDENTITY" -g "$RG" \
-      --issuer "$GITLAB_URL" \
-      --subject "project_path:${GITLAB_GROUP}/${p}:ref_type:branch:ref:${BRANCH}" \
-      --audiences "$GITLAB_URL" -o none
+      --issuer "$GITLAB_URL" --subject "$subject" --audiences "$GITLAB_URL" -o none
+  elif [ "$current" != "$subject" ]; then
+    # Group atau project di-rename: subject token OIDC ikut berubah
+    az identity federated-credential update --name "$name" --identity-name "$IDENTITY" -g "$RG" \
+      --issuer "$GITLAB_URL" --subject "$subject" --audiences "$GITLAB_URL" -o none
+    echo "  diperbarui $name (sebelumnya $current)"
   fi
   echo "  $name -> project_path:${GITLAB_GROUP}/${p}:ref_type:branch:ref:${BRANCH}"
 done

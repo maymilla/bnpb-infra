@@ -79,7 +79,7 @@ variable "flux_identity_client_id" {
 variable "flux_git_url" {
   description = "URL repo bnpb-infra untuk Flux. HTTPS karena port 22 gitlab-edu tertutup dari luar ITB. Pakai ssh://git@gitlab-edu.itb.ac.id/... kalau SSH terbuka dari AKS"
   type        = string
-  default     = "https://gitlab-edu.itb.ac.id/if4054-g06-tubes1/bnpb-infra.git"
+  default     = "https://gitlab-edu.itb.ac.id/IF4054-2026-T1-13523050-13523058/bnpb-infra.git"
 }
 
 variable "flux_git_branch" {

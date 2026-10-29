@@ -71,7 +71,7 @@ variable "gitlab_url" {
 variable "gitlab_group" {
   description = "Path group GitLab. Kalau group di-rename, federated credential harus ikut diperbarui"
   type        = string
-  default     = "if4054-g06-tubes1"
+  default     = "IF4054-2026-T1-13523050-13523058"
 }
 
 variable "flux_image_reflector_sa" {

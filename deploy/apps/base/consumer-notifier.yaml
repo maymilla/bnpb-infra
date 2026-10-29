@@ -1,0 +1,12 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: consumer-notifier
+spec:
+  chart:
+    spec:
+      chart: ./charts/service
+  dependsOn:
+    - name: kafka
+  # Nilai khusus service (port, env, HPA) sesuai charts/service
+  values: {}

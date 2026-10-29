@@ -1,0 +1,13 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: client-api
+spec:
+  chart:
+    spec:
+      chart: ./charts/service
+  dependsOn:
+    - name: aggregator
+    - name: auth-service
+  # Nilai khusus service (port, env, HTTPRoute /hazards, HPA) sesuai charts/service
+  values: {}

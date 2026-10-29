@@ -1,0 +1,55 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: aggregator
+spec:
+  image: ${ACR_LOGIN_SERVER}/bnpb/aggregator
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: auth-service
+spec:
+  image: ${ACR_LOGIN_SERVER}/bnpb/auth-service
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: bmkg-mock
+spec:
+  image: ${ACR_LOGIN_SERVER}/bnpb/bmkg-mock
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: client-api
+spec:
+  image: ${ACR_LOGIN_SERVER}/bnpb/client-api
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: consumer-dashboard
+spec:
+  image: ${ACR_LOGIN_SERVER}/bnpb/consumer-dashboard
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: consumer-notifier
+spec:
+  image: ${ACR_LOGIN_SERVER}/bnpb/consumer-notifier
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: consumer-regional
+spec:
+  image: ${ACR_LOGIN_SERVER}/bnpb/consumer-regional
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: pvmbg-mock
+spec:
+  image: ${ACR_LOGIN_SERVER}/bnpb/pvmbg-mock

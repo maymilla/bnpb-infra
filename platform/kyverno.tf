@@ -1,3 +1,4 @@
+# Hanya engine Kyverno. Policy di policies/ diterapkan Flux (Kustomization policies di deploy/flux/).
 resource "helm_release" "kyverno" {
   name             = "kyverno"
   namespace        = "kyverno"
@@ -7,23 +8,4 @@ resource "helm_release" "kyverno" {
   version          = var.kyverno_chart_version
   values           = [file("${path.module}/values/kyverno.yaml")]
   timeout          = 600
-}
-
-locals {
-  policy_docs = {
-    for f in fileset("${path.module}/../policies", "*.yaml") :
-    trimsuffix(f, ".yaml") => yamldecode(replace(
-      file("${path.module}/../policies/${f}"), "REGISTRY_PREFIX", var.acr_login_server
-    ))
-  }
-}
-
-resource "kubectl_manifest" "policy" {
-  for_each = local.policy_docs
-
-  yaml_body = yamlencode(merge(each.value, {
-    spec = merge(each.value.spec, { validationActions = [var.policy_action] })
-  }))
-
-  depends_on = [helm_release.kyverno]
 }

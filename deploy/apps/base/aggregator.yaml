@@ -1,0 +1,15 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: aggregator
+spec:
+  chart:
+    spec:
+      chart: ./charts/service
+  dependsOn:
+    - name: mongodb
+    - name: kafka
+    - name: bmkg-mock
+    - name: pvmbg-mock
+  # Nilai khusus service (port, env, HPA) sesuai charts/service
+  values: {}

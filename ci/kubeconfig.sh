@@ -17,11 +17,13 @@ TENANT="$(out tenant_id)"
 SA_NAME="$(out app_service_account)"
 KEY_VAULTS="$(bash ci/tofu.sh azure output -json key_vaults)"
 CLIENT_IDS="$(bash ci/tofu.sh azure output -json app_identity_client_ids)"
+FLUX_CLIENT_ID="$(out flux_identity_client_id)"
 export TF_VAR_acr_login_server="$ACR_LOGIN_SERVER"
 export TF_VAR_tenant_id="$TENANT"
 export TF_VAR_app_service_account="$SA_NAME"
 export TF_VAR_key_vaults="$KEY_VAULTS"
 export TF_VAR_app_identity_client_ids="$CLIENT_IDS"
+export TF_VAR_flux_identity_client_id="$FLUX_CLIENT_ID"
 export AKS_RG AKS_NAME
 
 export KUBECONFIG="${KUBECONFIG:-$CI_PROJECT_DIR/.kube/config}"

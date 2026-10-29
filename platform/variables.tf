@@ -50,7 +50,7 @@ variable "kyverno_chart_version" {
 }
 
 variable "policy_action" {
-  description = "Aksi semua policy Kyverno: Audit (hanya mencatat) atau Deny (menolak). Ganti lewat commit."
+  description = "Aksi semua policy Kyverno: Audit (hanya mencatat) atau Deny (menolak). Masuk ke ConfigMap cluster-vars, diterapkan Flux. Ganti lewat commit."
   type        = string
   default     = "Audit"
 
@@ -63,6 +63,35 @@ variable "policy_action" {
 variable "acr_login_server" {
   description = "Alamat ACR, satu-satunya registry yang diizinkan Kyverno"
   type        = string
+}
+
+variable "flux_chart_version" {
+  description = "Versi chart fluxcd-community/flux2 (2.19.1 = Flux v2.9.5)"
+  type        = string
+  default     = "2.19.1"
+}
+
+variable "flux_identity_client_id" {
+  description = "Client ID id-bnpb-flux (output azure/), dipakai image-reflector-controller membaca tag di ACR"
+  type        = string
+}
+
+variable "flux_git_url" {
+  description = "URL repo bnpb-infra untuk Flux. HTTPS karena port 22 gitlab-edu tertutup dari luar ITB. Pakai ssh://git@gitlab-edu.itb.ac.id/... kalau SSH terbuka dari AKS"
+  type        = string
+  default     = "https://gitlab-edu.itb.ac.id/if4054-g06-tubes1/bnpb-infra.git"
+}
+
+variable "flux_git_branch" {
+  description = "Branch yang dibaca Flux dan menjadi tujuan commit image automation"
+  type        = string
+  default     = "main"
+}
+
+variable "flux_git_secret" {
+  description = "Secret di flux-system berisi kredensial git, dibuat manual supaya tidak masuk state. HTTPS: username dan password. SSH: identity, identity.pub, known_hosts"
+  type        = string
+  default     = "flux-git-auth"
 }
 
 variable "tenant_id" {

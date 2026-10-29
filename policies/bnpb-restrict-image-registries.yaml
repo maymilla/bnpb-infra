@@ -6,7 +6,7 @@ metadata:
     policies.kyverno.io/title: Image hanya dari registry sendiri
     bnpb.io/ketentuan: "3b. Image yang boleh dijalankan hanya dari repositori sendiri"
     policies.kyverno.io/description: >-
-      Image hanya boleh berasal dari Azure Container Registry kelompok. Awalan registry diisi platform/kyverno.tf.
+      Image hanya boleh berasal dari Azure Container Registry kelompok. Awalan registry diisi Flux dari ConfigMap cluster-vars.
 spec:
   validationActions: [Deny]
   evaluation:
@@ -42,7 +42,7 @@ spec:
         variables.podSpec.?ephemeralContainers.orValue([])
   validations:
     - expression: >-
-        variables.allContainers.all(c, c.image.startsWith('REGISTRY_PREFIX/'))
+        variables.allContainers.all(c, c.image.startsWith('${ACR_LOGIN_SERVER}/'))
       messageExpression: >-
-        'Image hanya boleh dari REGISTRY_PREFIX/. Image yang ditolak: ' +
-        variables.allContainers.filter(c, !c.image.startsWith('REGISTRY_PREFIX/')).map(c, c.image).join(', ')
+        'Image hanya boleh dari ${ACR_LOGIN_SERVER}/. Image yang ditolak: ' +
+        variables.allContainers.filter(c, !c.image.startsWith('${ACR_LOGIN_SERVER}/')).map(c, c.image).join(', ')

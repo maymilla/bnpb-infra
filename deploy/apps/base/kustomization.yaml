@@ -1,0 +1,19 @@
+# Satu HelmRelease per service, sama untuk dev dan prod. Overlay dev/ dan prod/ menambahkan namespace,
+# hostname, dan tag image.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - kafka.yaml
+  - mongodb.yaml
+  - bmkg-mock.yaml
+  - pvmbg-mock.yaml
+  - auth-service.yaml
+  - aggregator.yaml
+  - client-api.yaml
+  - consumer-dashboard.yaml
+  - consumer-notifier.yaml
+  - consumer-regional.yaml
+patches:
+  - target:
+      kind: HelmRelease
+    path: common.yaml

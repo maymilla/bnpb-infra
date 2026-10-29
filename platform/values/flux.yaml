@@ -1,0 +1,32 @@
+# Request kecil: 2 node B2as_v2 dibagi Traefik, Kyverno, Flux, dan 2 environment aplikasi.
+# Bawaan chart 100m CPU per controller.
+sourceController:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+kustomizeController:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+helmController:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+notificationController:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+imageReflectionController:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+imageAutomationController:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi

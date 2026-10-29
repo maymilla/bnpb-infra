@@ -18,7 +18,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -59,7 +59,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: false
           readOnlyRootFilesystem: true
@@ -100,7 +100,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -122,7 +122,7 @@ spec:
             port: 8080
       initContainers:
       - name: init-root
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: false
           readOnlyRootFilesystem: true
@@ -155,7 +155,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: false
@@ -196,7 +196,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -237,7 +237,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -275,7 +275,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -315,7 +315,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -396,7 +396,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX.evil.example/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}.evil.example/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -437,7 +437,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:latest
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:latest
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -478,7 +478,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -519,7 +519,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -556,7 +556,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -593,7 +593,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -634,7 +634,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -675,7 +675,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -710,7 +710,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: true
           readOnlyRootFilesystem: true
@@ -737,7 +737,7 @@ spec:
         runAsUser: 10001
       containers:
       - name: app
-        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        image: ${ACR_LOGIN_SERVER}/bnpb/client-api:a1b2c3d
         securityContext:
           runAsNonRoot: false
           readOnlyRootFilesystem: true

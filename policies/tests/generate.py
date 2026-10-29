@@ -11,7 +11,7 @@ import pathlib
 import yaml
 
 HERE = pathlib.Path(__file__).parent
-REG = "REGISTRY_PREFIX"
+REG = "${ACR_LOGIN_SERVER}"
 NS = "bnpb-dev"
 
 GOOD_CONTAINER = {

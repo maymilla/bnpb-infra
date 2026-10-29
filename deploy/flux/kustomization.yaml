@@ -1,0 +1,8 @@
+# Dibaca Kustomization bnpb (platform/flux.tf). ${...} diisi dari ConfigMap flux-system/cluster-vars.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - policies.yaml
+  - apps.yaml
+  - images
+  - notifications.yaml

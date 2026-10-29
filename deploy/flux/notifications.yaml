@@ -1,0 +1,25 @@
+# Status setiap Kustomization (bnpb, policies, apps-dev, apps-prod) muncul sebagai commit status di GitLab.
+# Secret gitlab-commit-status (key token, scope api) dibuat manual, lihat README.
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Provider
+metadata:
+  name: gitlab
+  namespace: flux-system
+spec:
+  type: gitlab
+  address: https://gitlab-edu.itb.ac.id/if4054-g06-tubes1/bnpb-infra
+  secretRef:
+    name: gitlab-commit-status
+---
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Alert
+metadata:
+  name: gitlab-commit-status
+  namespace: flux-system
+spec:
+  providerRef:
+    name: gitlab
+  eventSeverity: info
+  eventSources:
+    - kind: Kustomization
+      name: "*"

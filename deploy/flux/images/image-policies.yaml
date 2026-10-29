@@ -1,0 +1,64 @@
+# Nama ImagePolicy = nama release, dipakai penanda {"$imagepolicy": "flux-system:<release>:tag"}
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: aggregator
+spec:
+  imageRepositoryRef:
+    name: aggregator
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: auth-service
+spec:
+  imageRepositoryRef:
+    name: auth-service
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: bmkg-mock
+spec:
+  imageRepositoryRef:
+    name: bmkg-mock
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: client-api
+spec:
+  imageRepositoryRef:
+    name: client-api
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: consumer-dashboard
+spec:
+  imageRepositoryRef:
+    name: consumer-dashboard
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: consumer-notifier
+spec:
+  imageRepositoryRef:
+    name: consumer-notifier
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: consumer-regional
+spec:
+  imageRepositoryRef:
+    name: consumer-regional
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: pvmbg-mock
+spec:
+  imageRepositoryRef:
+    name: pvmbg-mock

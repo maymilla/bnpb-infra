@@ -1,0 +1,22 @@
+# Diterapkan Flux (Kustomization policies di deploy/flux/). ${ACR_LOGIN_SERVER} dan ${POLICY_ACTION}
+# diisi dari ConfigMap flux-system/cluster-vars. File policy tetap berisi Deny untuk kyverno test.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - bnpb-disallow-latest-tag.yaml
+  - bnpb-disallow-privilege-escalation.yaml
+  - bnpb-require-hpa.yaml
+  - bnpb-require-min-replicas.yaml
+  - bnpb-require-probes.yaml
+  - bnpb-require-resource-limits.yaml
+  - bnpb-require-ro-rootfs.yaml
+  - bnpb-require-run-as-nonroot.yaml
+  - bnpb-restrict-image-registries.yaml
+patches:
+  - target:
+      group: policies.kyverno.io
+      kind: ValidatingPolicy
+    patch: |-
+      - op: replace
+        path: /spec/validationActions
+        value: ["${POLICY_ACTION}"]

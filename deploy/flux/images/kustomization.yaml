@@ -1,0 +1,38 @@
+# Image automation dev: tag terbaru setiap image bnpb/<service> di ACR ditulis ke deploy/apps/dev/image-tags.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: flux-system
+resources:
+  - repositories.yaml
+  - image-policies.yaml
+  - automation.yaml
+patches:
+  # Login ke ACR lewat workload identity id-bnpb-flux (label dan anotasi di platform/flux.tf)
+  - target:
+      kind: ImageRepository
+    patch: |-
+      - op: add
+        path: /spec/interval
+        value: 5m
+      - op: add
+        path: /spec/provider
+        value: azure
+  # Tag dari pipeline bnpb-app: <YYYYMMDD-HHMM>-<sha>. Urut berdasarkan waktu, bukan sha.
+  # Substitusi dimatikan supaya $ts tidak disentuh postBuild Flux.
+  - target:
+      kind: ImagePolicy
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          kustomize.toolkit.fluxcd.io/substitute: disabled
+      - op: add
+        path: /spec/filterTags
+        value:
+          pattern: '^(?P<ts>\d{8}-\d{4})-[a-f0-9]+$'
+          extract: '$ts'
+      - op: add
+        path: /spec/policy
+        value:
+          alphabetical:
+            order: asc

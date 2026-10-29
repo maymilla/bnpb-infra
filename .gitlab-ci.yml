@@ -57,6 +57,7 @@ validate:
     - tofu -chdir=platform init -backend=false
     - tofu -chdir=platform validate
     - bash policies/test.sh
+    - for d in policies deploy/flux deploy/apps/dev deploy/apps/prod; do kubectl kustomize "$d" >/dev/null; done
 
 azure:
   stage: azure

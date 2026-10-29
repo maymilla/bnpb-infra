@@ -1,0 +1,10 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: auth-service
+spec:
+  chart:
+    spec:
+      chart: ./charts/service
+  # Nilai khusus service (port, env, HTTPRoute /login dan /refresh, HPA) sesuai charts/service
+  values: {}

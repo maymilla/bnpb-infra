@@ -1,0 +1,10 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kafka
+spec:
+  chart:
+    spec:
+      chart: ./charts/kafka
+  # Nilai khusus Kafka (storage, topic untuk Job kafka-init) sesuai charts/kafka
+  values: {}

@@ -1,0 +1,30 @@
+# Hanya folder dev yang diubah. Prod diisi job promote-prod (salin deploy/apps/dev/image-tags.yaml).
+# [skip ci]: commit robot tidak memicu pipeline.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: apps-dev
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: bnpb-infra
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: flux-image-automation
+        email: flux-image-automation@bnpb.invalid
+      messageTemplate: |-
+        chore: perbarui image dev [skip ci]
+
+        {{ range .Changed.Changes -}}
+        - {{ .OldValue }} -> {{ .NewValue }}
+        {{ end -}}
+    push:
+      branch: main
+  update:
+    path: ./deploy/apps/dev
+    strategy: Setters

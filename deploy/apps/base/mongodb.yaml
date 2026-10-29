@@ -1,0 +1,10 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mongodb
+spec:
+  chart:
+    spec:
+      chart: ./charts/mongodb
+  # Nilai khusus MongoDB (storage, database untuk Job mongo-init) sesuai charts/mongodb
+  values: {}

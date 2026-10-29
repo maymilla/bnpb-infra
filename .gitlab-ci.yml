@@ -12,7 +12,7 @@ variables:
   TF_VAR_resource_group_name: $AZURE_RESOURCE_GROUP
   IMAGE_TAG:
     value: ""
-    description: "Commit SHA image aplikasi (dari bnpb-app). Kosong = pipeline infrastruktur saja."
+    description: "Tag image (<YYYYMMDD-HHMM>-<sha>) untuk deploy manual lewat ci/deploy.sh, titik mundur kalau Flux bermasalah. Kosong = pipeline infrastruktur saja."
 
 default:
   image: mcr.microsoft.com/azure-cli:2.91.0
@@ -24,6 +24,8 @@ default:
     paths: [.bin/]
 
 .azure_job:
+  # Runner Protected: token OIDC hanya pernah ada di runner yang menjalankan job branch terlindungi
+  tags: [bnpb-protected]
   id_tokens:
     GITLAB_OIDC_TOKEN:
       aud: https://gitlab-edu.itb.ac.id
@@ -36,8 +38,15 @@ default:
   rules:
     - if: $IMAGE_TAG
       when: never
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    # Perubahan di deploy/ dan policies/ (termasuk commit robot Flux dan promote-prod) diterapkan Flux,
+    # jadi hanya perubahan infrastruktur yang memicu apply OpenTofu
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - azure/**/*
+        - platform/**/*
+        - ci/**/*
+        - .gitlab-ci.yml
 
 .deploy_rules:
   rules:

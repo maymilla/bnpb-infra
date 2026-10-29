@@ -39,14 +39,31 @@ resource "azurerm_kubernetes_cluster" "aks" {
     type = "SystemAssigned"
   }
 
+  # Cilium menegakkan NetworkPolicy (isolasi Mongo/Kafka seperti di Compose). Hanya bisa dipilih saat cluster dibuat.
   network_profile {
     network_plugin      = "azure"
     network_plugin_mode = "overlay"
+    network_data_plane  = "cilium"
+    network_policy      = "cilium"
     load_balancer_sku   = "standard"
   }
 
+  # Hanya Azure Disk yang dipakai (PVC Kafka/Mongo). Driver lain dimatikan supaya DaemonSet tidak memakan CPU node.
+  storage_profile {
+    disk_driver_enabled         = true
+    file_driver_enabled         = false
+    blob_driver_enabled         = false
+    snapshot_controller_enabled = false
+  }
+
+  # Akses lewat Entra ID + Azure RBAC. Tanpa local account, kubeconfig admin tidak ada di state.
   role_based_access_control_enabled = true
-  local_account_disabled            = false
+  local_account_disabled            = true
+
+  azure_active_directory_role_based_access_control {
+    tenant_id          = data.azurerm_client_config.current.tenant_id
+    azure_rbac_enabled = true
+  }
 
   oidc_issuer_enabled       = true
   workload_identity_enabled = true

@@ -3,10 +3,10 @@ kind: ValidatingPolicy
 metadata:
   name: bnpb-require-resource-limits
   annotations:
-    policies.kyverno.io/title: Wajib limit CPU dan memori
+    policies.kyverno.io/title: Wajib limit CPU dan memori, serta request CPU
     bnpb.io/ketentuan: "3c. Setiap deployment memiliki limit resource (CPU dan memory)"
     policies.kyverno.io/description: >-
-      Setiap container harus punya resources.limits.cpu dan resources.limits.memory.
+      Setiap container harus punya resources.limits.cpu, resources.limits.memory, dan resources.requests.cpu. HPA menghitung pemakaian CPU sebagai persentase dari request, jadi tanpa request CPU HPA tidak bisa menskalakan.
 spec:
   validationActions: [Deny]
   evaluation:
@@ -43,7 +43,9 @@ spec:
   validations:
     - expression: >-
         variables.allContainers.all(c,
-          c.?resources.?limits.?cpu.hasValue() && c.?resources.?limits.?memory.hasValue())
+          c.?resources.?limits.?cpu.hasValue() && c.?resources.?limits.?memory.hasValue() &&
+          c.?resources.?requests.?cpu.hasValue())
       messageExpression: >-
-        'Setiap container wajib punya resources.limits.cpu dan resources.limits.memory. Container yang melanggar: ' +
-        variables.allContainers.filter(c, !(c.?resources.?limits.?cpu.hasValue() && c.?resources.?limits.?memory.hasValue())).map(c, c.name).join(', ')
+        'Setiap container wajib punya resources.limits.cpu, resources.limits.memory, dan resources.requests.cpu. Container yang melanggar: ' +
+        variables.allContainers.filter(c, !(c.?resources.?limits.?cpu.hasValue() && c.?resources.?limits.?memory.hasValue() &&
+          c.?resources.?requests.?cpu.hasValue())).map(c, c.name).join(', ')

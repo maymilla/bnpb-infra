@@ -399,6 +399,60 @@ results:
   policy: bnpb-require-run-as-nonroot
   kind: Deployment
   resources:
+  - bad-no-cpu-request
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Deployment
+  resources:
+  - bad-no-cpu-request
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-no-cpu-request
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Deployment
+  resources:
+  - bad-no-cpu-request
+  result: fail
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Deployment
+  resources:
+  - bad-no-cpu-request
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Deployment
+  resources:
+  - bad-no-cpu-request
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-probes
+  kind: Deployment
+  resources:
+  - bad-no-cpu-request
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-min-replicas
+  kind: Deployment
+  resources:
+  - bad-no-cpu-request
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-hpa
+  kind: Deployment
+  resources:
+  - bad-no-cpu-request
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
+  kind: Deployment
+  resources:
   - bad-dockerhub-image
   result: pass
 - isValidatingPolicy: true

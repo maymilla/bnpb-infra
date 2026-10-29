@@ -298,6 +298,46 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  name: bad-no-cpu-request
+  namespace: bnpb-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-no-cpu-request
+  template:
+    metadata:
+      labels:
+        app: bad-no-cpu-request
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: app
+        image: REGISTRY_PREFIX/bnpb/client-api:a1b2c3d
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
   name: bad-dockerhub-image
   namespace: bnpb-dev
 spec:

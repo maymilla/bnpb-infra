@@ -11,7 +11,7 @@ import pathlib
 import yaml
 
 HERE = pathlib.Path(__file__).parent
-REG = "REGISTRY_PREFIX"  
+REG = "REGISTRY_PREFIX"
 NS = "bnpb-dev"
 
 GOOD_CONTAINER = {
@@ -90,6 +90,7 @@ BAD_DEPLOYMENTS = {
     "bad-privilege-escalation": ("bnpb-disallow-privilege-escalation", broken(set_(["securityContext", "allowPrivilegeEscalation"], True))),
     "bad-no-limits": ("bnpb-require-resource-limits", broken(delete(["resources", "limits"]))),
     "bad-no-memory-limit": ("bnpb-require-resource-limits", broken(delete(["resources", "limits", "memory"]))),
+    "bad-no-cpu-request": ("bnpb-require-resource-limits", broken(delete(["resources", "requests", "cpu"]))),
     "bad-dockerhub-image": ("bnpb-restrict-image-registries", broken(set_(["image"], "docker.io/library/nginx:1.27"))),
     "bad-lookalike-registry": ("bnpb-restrict-image-registries", broken(set_(["image"], f"{REG}.evil.example/bnpb/client-api:a1b2c3d"))),
     "bad-latest-tag": ("bnpb-disallow-latest-tag", broken(set_(["image"], f"{REG}/bnpb/client-api:latest"))),

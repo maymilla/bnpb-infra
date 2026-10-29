@@ -114,6 +114,62 @@ kubectl -n flux-system patch kustomizations.kustomize.toolkit.fluxcd.io apps-dev
 for hr in $(kubectl -n bnpb-dev get helmreleases -o name); do kubectl -n bnpb-dev patch "$hr" --type merge -p '{"spec":{"suspend":true}}'; done
 ```
 
+## Menjalankan pipeline
+
+### 1. Runner harus berada di jaringan ITB
+
+gitlab-edu memutus request **PUT** dan **DELETE** dari luar jaringan ITB (sudah dicoba dari Telkomsel dan Indosat), sedangkan GET dan POST tetap lolos. Runner mengirim status akhir job lewat PUT, dan OpenTofu membuka lock state lewat DELETE. Akibatnya, runner di luar ITB tetap menjalankan job, tetapi job-nya macet biru (`running`) di GitLab sampai timeout.
+
+Cek dulu dari mesin runner. Token sengaja palsu, jadi perintah ini tidak berefek apa pun:
+
+```bash
+curl -sS -o /dev/null -w 'PUT %{http_code}\n'    -X PUT    https://gitlab-edu.itb.ac.id/api/v4/jobs/1
+curl -sS -o /dev/null -w 'DELETE %{http_code}\n' -X DELETE https://gitlab-edu.itb.ac.id/api/v4/projects/1/terraform/state/x/lock
+```
+
+`401`/`403` berarti siap. `000` atau `Connection reset` berarti diblokir, jadi pindah jaringan dulu.
+
+| Pilihan runner | Kapan dipakai |
+| --- | --- |
+| Laptop anggota di Wi-Fi ITB (`runner/`) | Sekarang. Satu-satunya pilihan yang sudah terbukti. |
+| VM Azure (`azure/runner.tf`) | Hanya kalau tes di atas lolos dari Azure Cloud Shell. VM dibuat oleh job `azure`, jadi run pertama tetap butuh runner laptop. |
+
+Runner instance gitlab-edu tidak bisa dipakai, karena hanya menerima tag `gitlab--duo`.
+
+### 2. Menyiapkan runner laptop (sekali)
+
+Butuh Docker Desktop yang menyala.
+
+1. bnpb-infra → Settings → CI/CD → Runners → **New project runner**. Isi tag `bnpb,bnpb-protected` dan biarkan "Run untagged jobs" mati. Salin token `glrt-...`.
+2. Jalankan:
+   ```bash
+   cd runner
+   docker compose up -d
+   RUNNER_TOKEN=glrt-... bash register.sh
+   ```
+3. Di halaman Runners, runner itu harus berstatus **Online**.
+
+Kalau laptop berpindah jaringan, cukup ulangi tes PUT. Runner tidak perlu didaftarkan ulang.
+
+### 3. Menjalankan
+
+1. Pastikan laptop ada di Wi-Fi ITB, tes PUT/DELETE lolos, Docker menyala, dan laptop tidak akan tidur selama sekitar 30 menit.
+2. Picu pipeline dengan salah satu cara:
+   - merge MR ke `main` yang mengubah `azure/`, `platform/`, `ci/`, atau `.gitlab-ci.yml`, atau
+   - **Build → Pipelines → Run pipeline**, branch `main`, `IMAGE_TAG` dikosongkan.
+3. Urutan job: `validate` → `azure` (pembuatan AKS sekitar 10 menit) → `mirror-images` dan `platform` → `smoke`.
+4. **Run pertama:** `smoke` berhenti dengan pesan `Secret flux-system/flux-git-auth belum ada`. Buat Secret Flux (langkah 6 di "Menyiapkan dari nol"), lalu **Retry** `smoke`.
+5. Setelah `smoke` hijau, aplikasi dipasang Flux sendiri, tanpa job deploy. Pantau di commit status GitLab, atau dengan `kubectl -n flux-system get kustomizations,helmreleases -A`.
+
+### 4. Kalau ada masalah
+
+| Gejala | Penyebab dan tindakan |
+| --- | --- |
+| Job biru terus, padahal log job sudah berisi `Job succeeded`/`Job failed` | Status tidak terkirim (PUT diblokir). Cek `docker logs --tail 20 gitlab-runner-bnpb`. Kalau isinya `Submitting job to coordinator... EOF`, pindah ke Wi-Fi ITB, Cancel pipeline, lalu Run pipeline lagi. |
+| Job `pending`: "no runners that match all of the job's tags" | Runner belum punya tag `bnpb-protected`. Tambahkan di halaman Runners. |
+| `Error acquiring the state lock` | Ada lock tertinggal karena job terputus. Buka **Operate → Terraform states → `azure`/`platform` → Unlock**. Tombol ini lewat POST, jadi bisa dari mana saja. |
+| `smoke` gagal di Flux | `kubectl -n flux-system get gitrepository,kustomizations`, lalu baca kolom MESSAGE. Biasanya penyebabnya token salah atau bot belum boleh push ke `main`. |
+
 ## Menyiapkan dari nol
 
 1. **OIDC.** Buka `https://gitlab-edu.itb.ac.id/.well-known/openid-configuration` dari jaringan luar kampus. Harus terbuka.

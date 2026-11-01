@@ -6,6 +6,10 @@ env:
   KAFKA_GROUP_ID: bnpb.regional
   KAFKA_TOPIC: bnpb.hazard-events.v1
   LOG_LEVEL: info
+networkPolicy:
+  egressTo:
+  - name: kafka
+    port: 9092
 port: 8087
 resources:
   limits:

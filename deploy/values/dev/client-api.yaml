@@ -12,6 +12,13 @@ env:
   LOG_LEVEL: info
   MAX_CONCURRENT_REQUESTS: '200'
   STALE_THRESHOLD_SECONDS: '30'
+networkPolicy:
+  egressEnabled: true
+  egressTo:
+  - name: aggregator
+    port: 8083
+  - name: auth-service
+    port: 8084
 port: 8080
 resources:
   limits:

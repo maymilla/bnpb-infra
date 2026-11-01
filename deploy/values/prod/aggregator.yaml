@@ -18,6 +18,15 @@ extraEnv:
 networkPolicy:
   allowFrom:
   - client-api
+  egressTo:
+  - name: bmkg-mock
+    port: 8081
+  - name: pvmbg-mock
+    port: 8082
+  - name: mongodb
+    port: 27017
+  - name: kafka
+    port: 9092
 port: 8083
 resources:
   limits:

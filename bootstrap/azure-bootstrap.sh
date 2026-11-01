@@ -12,6 +12,7 @@ PROJECTS="${PROJECTS:-bnpb-infra}"
 DELEGABLE_ROLES=(
   "AcrPull"
   "AcrPush"
+  "AcrDelete"
   "Key Vault Secrets User"
   "Key Vault Secrets Officer"
   "Azure Kubernetes Service RBAC Cluster Admin"

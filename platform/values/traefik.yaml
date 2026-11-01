@@ -14,9 +14,6 @@ ports:
   web:
     port: 8000
     exposedPort: 80
-  websecure:
-    expose:
-      default: false
 
 service:
   spec:

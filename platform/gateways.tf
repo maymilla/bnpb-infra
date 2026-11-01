@@ -10,15 +10,30 @@ resource "kubectl_manifest" "gateway" {
     }
     spec = {
       gatewayClassName = "traefik"
-      listeners = [{
-        name     = "web"
-        protocol = "HTTP"
-        port     = 8000
-        hostname = local.hostnames[each.key]
-        allowedRoutes = {
-          namespaces = { from = "Same" }
-        }
-      }]
+      listeners = [
+        {
+          name     = "web"
+          protocol = "HTTP"
+          port     = 8000
+          hostname = local.hostnames[each.key]
+          allowedRoutes = {
+            namespaces = { from = "Same" }
+          }
+        },
+        {
+          name     = "websecure"
+          protocol = "HTTPS"
+          port     = 8443
+          hostname = local.hostnames[each.key]
+          tls = {
+            mode            = "Terminate"
+            certificateRefs = [{ name = local.tls_secret }]
+          }
+          allowedRoutes = {
+            namespaces = { from = "Same" }
+          }
+        },
+      ]
     }
   })
 

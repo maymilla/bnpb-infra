@@ -1,0 +1,6 @@
+apiVersion: v2
+name: kafka
+description: Kafka KRaft 1 node untuk BNPB, StatefulSet dengan PVC dan Job kafka-init untuk topic
+type: application
+version: 0.1.0
+appVersion: "3.9.0"

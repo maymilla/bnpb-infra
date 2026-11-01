@@ -93,4 +93,36 @@ spec:
       ports:
         - port: http
           protocol: TCP
+{{- if .Values.networkPolicy.egressEnabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-test-egress
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Release.Name }}-test
+  policyTypes: [Egress]
+  egress:
+    {{- include "service.dnsEgress" . | nindent 4 }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "service.selectorLabels" . | nindent 14 }}
+      ports:
+        - port: {{ .Values.port }}
+          protocol: TCP
+    {{- range .Values.test.egressTo }}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .name }}
+      ports:
+        - port: {{ .port }}
+          protocol: TCP
+    {{- end }}
+{{- end }}
 {{- end }}

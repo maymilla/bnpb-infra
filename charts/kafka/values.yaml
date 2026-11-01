@@ -41,6 +41,7 @@ init:
       memory: 512Mi
 
 networkPolicy:
+  egressEnabled: false
   allowFrom:
     - aggregator
     - consumer-dashboard

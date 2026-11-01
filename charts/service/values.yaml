@@ -54,6 +54,8 @@ route:
 
 networkPolicy:
   allowFrom: []
+  egressEnabled: false
+  egressTo: []
 
 test:
   enabled: false
@@ -62,3 +64,6 @@ test:
     tag: "8.23.0"
   authUrl: http://auth-service:8084
   path: /hazards?type=SEISMIC&limit=1
+  egressTo:
+    - name: auth-service
+      port: 8084

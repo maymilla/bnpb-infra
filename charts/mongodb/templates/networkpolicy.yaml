@@ -22,3 +22,40 @@ spec:
       ports:
         - port: mongodb
           protocol: TCP
+{{- if .Values.networkPolicy.egressEnabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-egress
+  labels:
+    {{- include "mongodb.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "mongodb.selectorLabels" . | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "mongodb.dnsEgress" . | nindent 4 }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-init-egress
+  labels:
+    {{- include "mongodb.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Release.Name }}-init
+  policyTypes: [Egress]
+  egress:
+    {{- include "mongodb.dnsEgress" . | nindent 4 }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "mongodb.selectorLabels" . | nindent 14 }}
+      ports:
+        - port: {{ .Values.port }}
+          protocol: TCP
+{{- end }}

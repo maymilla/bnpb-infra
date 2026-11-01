@@ -35,5 +35,6 @@ init:
       memory: 256Mi
 
 networkPolicy:
+  egressEnabled: false
   allowFrom:
     - aggregator

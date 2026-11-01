@@ -42,6 +42,10 @@ spec:
     route:
       enabled: true
       paths: [/login, /refresh]
+      rateLimit:
+        average: 20
+        period: 1m
+        burst: 10
     networkPolicy:
       allowFrom: [client-api, client-api-test]
       egressTo:

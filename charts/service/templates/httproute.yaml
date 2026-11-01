@@ -17,6 +17,14 @@ spec:
             type: Exact
             value: {{ . }}
         {{- end }}
+      {{- if .Values.route.rateLimit }}
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: {{ .Release.Name }}-ratelimit
+      {{- end }}
       backendRefs:
         - name: {{ .Release.Name }}
           port: {{ .Values.port }}

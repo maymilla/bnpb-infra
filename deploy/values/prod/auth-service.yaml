@@ -30,6 +30,10 @@ route:
   paths:
   - /login
   - /refresh
+  rateLimit:
+    average: 20
+    burst: 10
+    period: 1m
 secretEnv:
 - CLIENT_MEDIA_ID
 - CLIENT_MEDIA_SECRET

@@ -1,0 +1,11 @@
+{{- if and .Values.route.enabled .Values.route.rateLimit }}
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Release.Name }}-ratelimit
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+spec:
+  rateLimit:
+    {{- toYaml .Values.route.rateLimit | nindent 4 }}
+{{- end }}

@@ -15,6 +15,20 @@ resource "kubernetes_network_policy_v1" "default_deny_ingress" {
   }
 }
 
+resource "kubernetes_network_policy_v1" "default_deny_egress" {
+  for_each = var.environments
+
+  metadata {
+    name      = "default-deny-egress"
+    namespace = kubernetes_namespace_v1.env[each.key].metadata[0].name
+  }
+
+  spec {
+    pod_selector {}
+    policy_types = ["Egress"]
+  }
+}
+
 resource "kubernetes_network_policy_v1" "allow_from_traefik" {
   for_each = var.environments
 

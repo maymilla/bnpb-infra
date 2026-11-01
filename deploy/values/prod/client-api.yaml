@@ -14,6 +14,7 @@ env:
   MAX_CONCURRENT_REQUESTS: '200'
   STALE_THRESHOLD_SECONDS: '30'
 networkPolicy:
+  egressEnabled: true
   egressTo:
   - name: aggregator
     port: 8083

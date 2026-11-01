@@ -3,3 +3,4 @@ networkPolicy:
   allowFrom:
   - aggregator
   - auth-service
+  egressEnabled: true

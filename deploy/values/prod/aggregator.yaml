@@ -18,6 +18,7 @@ extraEnv:
 networkPolicy:
   allowFrom:
   - client-api
+  egressEnabled: true
   egressTo:
   - name: bmkg-mock
     port: 8081

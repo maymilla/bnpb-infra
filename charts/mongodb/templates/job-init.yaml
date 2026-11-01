@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-init
+  labels:
+    {{- include "mongodb.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Release.Name }}-init
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/part-of: bnpb
+        azure.workload.identity/use: "true"
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ .Values.global.serviceAccount }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "mongodb.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: mongo-init
+          image: {{ include "mongodb.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - /bin/bash
+            - -c
+            - >-
+              until mongosh --quiet --host "$MONGO_HOST" --eval 'db.adminCommand({ping:1}).ok' >/dev/null 2>&1; do
+              echo "waiting for mongodb at $MONGO_HOST"; sleep 2; done;
+              exec mongosh --quiet --host "$MONGO_HOST"
+              --username "$MONGO_ROOT_USERNAME" --password "$MONGO_ROOT_PASSWORD" --authenticationDatabase admin
+              /opt/bnpb/mongo-init.js
+          env:
+            - name: HOME
+              value: /tmp
+            - name: MONGO_HOST
+              value: "{{ .Release.Name }}:{{ .Values.port }}"
+            - name: MONGO_DB
+              value: {{ .Values.database | quote }}
+            {{- include "mongodb.secretEnv" (list "MONGO_ROOT_USERNAME" "MONGO_ROOT_PASSWORD" "MONGO_APP_USERNAME" "MONGO_APP_PASSWORD") | nindent 12 }}
+          securityContext:
+            {{- include "mongodb.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.init.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: scripts
+              mountPath: /opt/bnpb
+              readOnly: true
+            - name: secrets
+              mountPath: /run/keys
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: scripts
+          configMap:
+            name: {{ .Release.Name }}-init
+        {{- include "mongodb.secretVolume" . | nindent 8 }}

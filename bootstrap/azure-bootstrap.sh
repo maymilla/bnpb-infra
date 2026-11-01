@@ -46,7 +46,11 @@ CLIENT_ID="$(az identity show -n "$IDENTITY" -g "$RG" --query clientId -o tsv)"
 PRINCIPAL_ID="$(az identity show -n "$IDENTITY" -g "$RG" --query principalId -o tsv)"
 
 log "Hak identity di $RG"
-if [ -z "$(az role assignment list --assignee "$PRINCIPAL_ID" --scope "$RG_ID" --role "Contributor" --query '[0].id' -o tsv)" ]; then
+role_assignment() {
+  az role assignment list --scope "$RG_ID" --role "$1" \
+    --query "[?principalId=='$PRINCIPAL_ID'] | [0].$2" -o tsv
+}
+if [ -z "$(role_assignment Contributor id)" ]; then
   az role assignment create --assignee-object-id "$PRINCIPAL_ID" --assignee-principal-type ServicePrincipal \
     --role "Contributor" --scope "$RG_ID" -o none
 fi
@@ -63,8 +67,8 @@ guids="$(IFS=,; echo "${role_ids[*]}" | sed 's/,/, /g')"
 CONDITION="((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${guids}})) AND ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${guids}}))"
 
 RBAC_ADMIN="Role Based Access Control Administrator"
-existing="$(az role assignment list --assignee "$PRINCIPAL_ID" --scope "$RG_ID" --role "$RBAC_ADMIN" --query '[0].id' -o tsv)"
-if [ -n "$existing" ] && [ "$(az role assignment list --assignee "$PRINCIPAL_ID" --scope "$RG_ID" --role "$RBAC_ADMIN" --query '[0].condition' -o tsv)" != "$CONDITION" ]; then
+existing="$(role_assignment "$RBAC_ADMIN" id)"
+if [ -n "$existing" ] && [ "$(role_assignment "$RBAC_ADMIN" condition)" != "$CONDITION" ]; then
   echo "  kondisi $RBAC_ADMIN berbeda, dibuat ulang"
   az role assignment delete --ids "$existing"
   existing=""

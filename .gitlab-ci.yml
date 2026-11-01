@@ -5,7 +5,7 @@ workflow:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "web"
 
-stages: [validate, azure, platform, smoke, deploy-dev, deploy-prod, promote-prod]
+stages: [validate, azure, platform, smoke, deploy-dev, deploy-prod, promote-prod, verify]
 
 variables:
   KUBECONFIG: $CI_PROJECT_DIR/.kube/config
@@ -19,6 +19,9 @@ variables:
   SERVICES:
     value: ""
     description: "Opsional untuk PROMOTE, daftar service dipisah koma. Kosong = semua service."
+  CHECK_PUBLIC:
+    value: "false"
+    description: "true = hanya jalankan check-public (cek jalur publik dev dan prod), tanpa job infrastruktur."
 
 default:
   image: mcr.microsoft.com/azure-cli:2.91.0
@@ -46,6 +49,8 @@ default:
       when: never
     - if: $PROMOTE == "true"
       when: never
+    - if: $CHECK_PUBLIC == "true" || $CI_PIPELINE_SOURCE == "schedule"
+      when: never
     - if: ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     # Perubahan di deploy/ dan policies/ (termasuk commit robot Flux dan promote-prod) diterapkan Flux,
     # jadi hanya perubahan infrastruktur yang memicu apply OpenTofu
@@ -66,6 +71,8 @@ validate:
     - if: $IMAGE_TAG
       when: never
     - if: $PROMOTE == "true"
+      when: never
+    - if: $CHECK_PUBLIC == "true" || $CI_PIPELINE_SOURCE == "schedule"
       when: never
     - when: on_success
   script:
@@ -168,3 +175,59 @@ promote-prod:
     - apk add --no-cache git openssh-client
   script:
     - sh ci/promote-prod.sh
+
+.check_rules:
+  rules:
+    - if: $IMAGE_TAG
+      when: never
+    - if: $PROMOTE == "true"
+      when: never
+    - if: $CHECK_PUBLIC == "true" || $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - when: on_success
+
+chart-check:
+  stage: validate
+  extends: .check_rules
+  needs: []
+  script:
+    - bash ci/chart-check.sh
+
+iac-scan:
+  stage: validate
+  extends: .check_rules
+  needs: []
+  before_script: []
+  cache:
+    key: trivy-v1
+    paths: [.cache/]
+  variables:
+    TRIVY_VERSION: "0.76.1"
+    TRIVY_SHA256: c7cbe3137fb8a48a17574bede3dd6beb16742d1e9772929940fc90082c39d9c0
+  script:
+    - command -v tar >/dev/null && command -v gzip >/dev/null || tdnf install -y -q tar gzip
+    - mkdir -p .cache/bin
+    - |
+      if ! .cache/bin/trivy --version 2>/dev/null | grep -q "$TRIVY_VERSION"; then
+        curl -fsSLo /tmp/trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+        echo "${TRIVY_SHA256}  /tmp/trivy.tgz" | sha256sum -c -
+        tar -xzf /tmp/trivy.tgz -C .cache/bin trivy
+      fi
+    - for d in azure platform charts; do .cache/bin/trivy config --cache-dir .cache/trivy --severity HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore.yaml "$d"; done
+
+check-public:
+  stage: verify
+  image: alpine:3.21
+  before_script:
+    - apk add --no-cache bash curl
+  cache: []
+  rules:
+    - if: ($CHECK_PUBLIC == "true" || $CI_PIPELINE_SOURCE == "schedule") && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  parallel:
+    matrix:
+      - ENV_NAME: dev
+        APP_HOST: dev.20-2-29-99.sslip.io
+      - ENV_NAME: prod
+        APP_HOST: prod.20-2-29-99.sslip.io
+  script:
+    - bash ci/check-app.sh "$ENV_NAME"

@@ -12,12 +12,12 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "service.labels" . | nindent 8 }}
+        {{- include "service.podLabels" . | nindent 8 }}
         {{- if .Values.secretEnv }}
         azure.workload.identity/use: "true"
         {{- end }}
       annotations:
-        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/config: {{ (include (print $.Template.BasePath "/configmap.yaml") . | fromYaml).data | toYaml | sha256sum }}
     spec:
       serviceAccountName: {{ .Values.global.serviceAccount }}
       automountServiceAccountToken: false

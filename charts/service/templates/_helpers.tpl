@@ -6,6 +6,12 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | 
 bnpb.io/env: {{ .Values.global.environment | quote }}
 {{- end }}
 
+{{- define "service.podLabels" -}}
+{{ include "service.selectorLabels" . }}
+app.kubernetes.io/part-of: bnpb
+bnpb.io/env: {{ .Values.global.environment | quote }}
+{{- end }}
+
 {{- define "service.selectorLabels" -}}
 app.kubernetes.io/name: {{ .Release.Name }}
 app.kubernetes.io/instance: {{ .Release.Name }}

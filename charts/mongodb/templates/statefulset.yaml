@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "mongodb.labels" . | nindent 8 }}
+        {{- include "mongodb.podLabels" . | nindent 8 }}
         azure.workload.identity/use: "true"
     spec:
       serviceAccountName: {{ .Values.global.serviceAccount }}

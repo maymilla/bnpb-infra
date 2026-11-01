@@ -19,6 +19,9 @@ variables:
   SERVICES:
     value: ""
     description: "Opsional untuk PROMOTE, daftar service dipisah koma. Kosong = semua service."
+  ACR_RETENTION:
+    value: "false"
+    description: "true = hapus tag versi lama di ACR (simpan KEEP terbaru + tag yang dipakai dev/prod), tanpa job infrastruktur."
   CHECK_PUBLIC:
     value: "false"
     description: "true = hanya jalankan check-public (cek jalur publik dev dan prod), tanpa job infrastruktur."
@@ -49,7 +52,7 @@ default:
       when: never
     - if: $PROMOTE == "true"
       when: never
-    - if: $CHECK_PUBLIC == "true" || $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CHECK_PUBLIC == "true" || $ACR_RETENTION == "true" || $CI_PIPELINE_SOURCE == "schedule"
       when: never
     - if: ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     # Perubahan di deploy/ dan policies/ (termasuk commit robot Flux dan promote-prod) diterapkan Flux,
@@ -72,7 +75,7 @@ validate:
       when: never
     - if: $PROMOTE == "true"
       when: never
-    - if: $CHECK_PUBLIC == "true" || $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CHECK_PUBLIC == "true" || $ACR_RETENTION == "true" || $CI_PIPELINE_SOURCE == "schedule"
       when: never
     - when: on_success
   script:
@@ -182,7 +185,7 @@ promote-prod:
       when: never
     - if: $PROMOTE == "true"
       when: never
-    - if: $CHECK_PUBLIC == "true" || $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CHECK_PUBLIC == "true" || $ACR_RETENTION == "true" || $CI_PIPELINE_SOURCE == "schedule"
       when: never
     - when: on_success
 
@@ -222,6 +225,8 @@ check-public:
     - apk add --no-cache bash curl
   cache: []
   rules:
+    - if: $ACR_RETENTION == "true"
+      when: never
     - if: ($CHECK_PUBLIC == "true" || $CI_PIPELINE_SOURCE == "schedule") && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   parallel:
     matrix:
@@ -231,3 +236,18 @@ check-public:
         APP_HOST: prod.20-2-29-99.sslip.io
   script:
     - bash ci/check-app.sh "$ENV_NAME"
+
+acr-retention:
+  stage: verify
+  tags: [bnpb-protected]
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: https://gitlab-edu.itb.ac.id
+  before_script: []
+  cache: []
+  rules:
+    - if: $ACR_RETENTION == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    KEEP: "10"
+  script:
+    - bash ci/acr-retention.sh

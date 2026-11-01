@@ -75,6 +75,29 @@ resource "azurerm_role_assignment" "loadtest_secrets" {
   skip_service_principal_aad_check = true
 }
 
+resource "azurerm_user_assigned_identity" "acr_cleanup" {
+  name                = "id-bnpb-acr-cleanup"
+  resource_group_name = local.rg
+  location            = local.location
+}
+
+resource "azurerm_federated_identity_credential" "acr_cleanup" {
+  name                      = "gitlab-bnpb-infra-main"
+  user_assigned_identity_id = azurerm_user_assigned_identity.acr_cleanup.id
+  issuer                    = var.gitlab_url
+  audience                  = [var.gitlab_url]
+  subject                   = "project_path:${var.gitlab_group}/bnpb-infra:ref_type:branch:ref:main"
+}
+
+resource "azurerm_role_assignment" "acr_cleanup" {
+  for_each = toset(["AcrPush", "AcrDelete"])
+
+  scope                            = azurerm_container_registry.acr.id
+  role_definition_name             = each.value
+  principal_id                     = azurerm_user_assigned_identity.acr_cleanup.principal_id
+  skip_service_principal_aad_check = true
+}
+
 # Flux image-reflector-controller membaca tag di ACR untuk image automation dev
 resource "azurerm_user_assigned_identity" "flux" {
   name                = "id-bnpb-flux"

@@ -44,9 +44,14 @@ autoscaling:
   targetCPUUtilizationPercentage: 70
   scaleDownStabilizationWindowSeconds: 120
 
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
 route:
   enabled: false
   paths: []
 
 networkPolicy:
   allowFrom: []
+

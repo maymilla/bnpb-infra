@@ -27,5 +27,8 @@ patches:
       spec:
         values:
           autoscaling:
+            minReplicas: 2
             maxReplicas: 4
+          podDisruptionBudget:
+            enabled: true
   - path: image-tags.yaml

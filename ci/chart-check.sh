@@ -10,6 +10,7 @@ trap 'rm -rf "$WORK"' EXIT
 export PATH="$BIN:$PATH"
 
 python3 -c "import yaml" 2>/dev/null || tdnf install -y -q python3-pyyaml
+command -v git >/dev/null || tdnf install -y -q git
 
 if ! kubeconform -v 2>/dev/null | grep -q "$KUBECONFORM_VERSION"; then
   curl -fsSLo "$WORK/kc.tgz" "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"

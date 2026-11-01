@@ -17,5 +17,12 @@ spec:
       KAFKA_BROKERS: kafka:9092
       KAFKA_TOPIC: bnpb.hazard-events.v1
       KAFKA_GROUP_ID: bnpb.regional
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
     autoscaling:
       maxReplicas: 3

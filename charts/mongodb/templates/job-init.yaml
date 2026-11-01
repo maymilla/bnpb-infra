@@ -43,7 +43,7 @@ spec:
               value: "{{ .Release.Name }}:{{ .Values.port }}"
             - name: MONGO_DB
               value: {{ .Values.database | quote }}
-            {{- include "mongodb.secretEnv" (list "MONGO_ROOT_USERNAME" "MONGO_ROOT_PASSWORD" "MONGO_APP_USERNAME" "MONGO_APP_PASSWORD") | nindent 12 }}
+            {{- include "mongodb.secretEnv" (list "MONGO_ROOT_USERNAME" "MONGO_ROOT_PASSWORD" "MONGO_APP_USERNAME" "MONGO_APP_PASSWORD" "MONGO_AUTH_USERNAME" "MONGO_AUTH_PASSWORD") | nindent 12 }}
           securityContext:
             {{- include "mongodb.containerSecurityContext" . | nindent 12 }}
           resources:

@@ -18,6 +18,27 @@ data:
       store.createUser({ user: appUser, pwd: appPassword, roles: [{ role: "readWrite", db: dbName }] });
     }
 
+    const authUser = process.env.MONGO_AUTH_USERNAME;
+    const authPassword = process.env.MONGO_AUTH_PASSWORD;
+    const revocationRole = {
+      role: "revocationWriter",
+      privileges: [{
+        resource: { db: dbName, collection: "revoked_refresh_tokens" },
+        actions: ["find", "insert", "createIndex", "listIndexes", "createCollection"],
+      }],
+      roles: [],
+    };
+    if (store.getRole(revocationRole.role)) {
+      store.updateRole(revocationRole.role, { privileges: revocationRole.privileges, roles: [] });
+    } else {
+      store.createRole(revocationRole);
+    }
+    if (store.getUser(authUser)) {
+      store.updateUser(authUser, { pwd: authPassword, roles: [{ role: revocationRole.role, db: dbName }] });
+    } else {
+      store.createUser({ user: authUser, pwd: authPassword, roles: [{ role: revocationRole.role, db: dbName }] });
+    }
+
     store.hazard_events.createIndex({ occurred_at: -1 });
     store.hazard_events.createIndex({ ingested_at: -1 });
     store.hazard_events.createIndex(

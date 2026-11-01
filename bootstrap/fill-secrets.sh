@@ -36,6 +36,8 @@ put mongo-root-username root
 put mongo-root-password "$(rand)"
 put mongo-app-username bnpb_app
 put mongo-app-password "$(rand)"
+put mongo-auth-username bnpb_auth
+put mongo-auth-password "$(rand)"
 put bmkg-api-key "$(rand)"
 put pvmbg-token "pvmbg_v1.$(rand)"
 put pvmbg-admin-token "$(rand)"

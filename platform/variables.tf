@@ -146,6 +146,8 @@ variable "app_secrets" {
     "mongo-root-password" = "MONGO_ROOT_PASSWORD"
     "mongo-app-username"  = "MONGO_APP_USERNAME"
     "mongo-app-password"  = "MONGO_APP_PASSWORD"
+    "mongo-auth-username" = "MONGO_AUTH_USERNAME"
+    "mongo-auth-password" = "MONGO_AUTH_PASSWORD"
     "bmkg-api-key"        = "BMKG_API_KEY"
     "pvmbg-token"         = "PVMBG_TOKEN"
     "pvmbg-admin-token"   = "PVMBG_ADMIN_TOKEN"

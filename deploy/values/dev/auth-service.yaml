@@ -1,14 +1,15 @@
-autoscaling:
-  maxReplicas: 1
 env:
   ACCESS_TOKEN_TTL_SECONDS: '900'
+  AUTH_MONGO_DB: bnpb
   AUTH_PORT: '8084'
-  AUTH_STATE_PATH: /data/revoked-refresh-tokens.json
   JWT_AUDIENCE: client-api
   JWT_ISSUER: bnpb-auth
   JWT_PRIVATE_KEY_PATH: /run/keys/jwt_private.pem
   LOG_LEVEL: info
   REFRESH_TOKEN_TTL_SECONDS: '3600'
+extraEnv:
+- name: AUTH_MONGO_URI
+  value: mongodb://$(MONGO_APP_USERNAME):$(MONGO_APP_PASSWORD)@mongodb:27017/bnpb?authSource=bnpb
 networkPolicy:
   allowFrom:
   - client-api
@@ -33,5 +34,5 @@ secretEnv:
 - CLIENT_FIELD_SECRET
 - CLIENT_OPS_ID
 - CLIENT_OPS_SECRET
-writablePaths:
-- /data
+- MONGO_APP_USERNAME
+- MONGO_APP_PASSWORD

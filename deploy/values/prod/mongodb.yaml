@@ -1,1 +1,5 @@
 database: bnpb
+networkPolicy:
+  allowFrom:
+  - aggregator
+  - auth-service

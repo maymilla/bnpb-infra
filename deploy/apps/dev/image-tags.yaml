@@ -71,4 +71,4 @@ metadata:
 spec:
   values:
     global:
-      imageTag: "00000000-0000-0000000" # {"$imagepolicy": "flux-system:pvmbg-mock:tag"}
+      imageTag: "20261031-0225-034401d6" # {"$imagepolicy": "flux-system:pvmbg-mock:tag"}

@@ -26,3 +26,17 @@ data:
     EOF
     /opt/kafka/bin/kafka-storage.sh format --ignore-formatted -t "$CLUSTER_ID" -c "$CONF"
     exec /opt/kafka/bin/kafka-server-start.sh "$CONF"
+  create-topics.sh: |
+    set -eu
+    until /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$KAFKA_BOOTSTRAP" --list >/dev/null 2>&1; do
+      echo "waiting for kafka at $KAFKA_BOOTSTRAP"
+      sleep 2
+    done
+    /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$KAFKA_BOOTSTRAP" \
+      --create --if-not-exists \
+      --topic "$KAFKA_TOPIC" \
+      --partitions "$KAFKA_TOPIC_PARTITIONS" \
+      --replication-factor 1 \
+      --config retention.ms="$KAFKA_TOPIC_RETENTION_MS" \
+      --config cleanup.policy=delete
+    /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$KAFKA_BOOTSTRAP" --describe --topic "$KAFKA_TOPIC"

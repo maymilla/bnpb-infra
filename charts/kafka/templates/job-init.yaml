@@ -1,0 +1,59 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-init
+  labels:
+    {{- include "kafka.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Release.Name }}-init
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/part-of: bnpb
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ .Values.global.serviceAccount }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "kafka.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: kafka-init
+          image: {{ include "kafka.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/bin/bash", "/opt/bnpb/create-topics.sh"]
+          env:
+            - name: KAFKA_BOOTSTRAP
+              value: "{{ .Release.Name }}:{{ .Values.port }}"
+            - name: KAFKA_TOPIC
+              value: {{ .Values.topic.name | quote }}
+            - name: KAFKA_TOPIC_PARTITIONS
+              value: {{ .Values.topic.partitions | quote }}
+            - name: KAFKA_TOPIC_RETENTION_MS
+              value: {{ .Values.topic.retentionMs | int64 | quote }}
+            - name: KAFKA_HEAP_OPTS
+              value: {{ .Values.init.heapOpts | quote }}
+            - name: LOG_DIR
+              value: /tmp/logs
+          securityContext:
+            {{- include "kafka.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.init.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: scripts
+              mountPath: /opt/bnpb
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: scripts
+          configMap:
+            name: {{ .Release.Name }}

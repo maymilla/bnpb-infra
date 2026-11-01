@@ -9,7 +9,7 @@ env:
   REFRESH_TOKEN_TTL_SECONDS: '3600'
 extraEnv:
 - name: AUTH_MONGO_URI
-  value: mongodb://$(MONGO_APP_USERNAME):$(MONGO_APP_PASSWORD)@mongodb:27017/bnpb?authSource=bnpb
+  value: mongodb://$(MONGO_AUTH_USERNAME):$(MONGO_AUTH_PASSWORD)@mongodb:27017/bnpb?authSource=bnpb
 networkPolicy:
   allowFrom:
   - client-api
@@ -42,5 +42,5 @@ secretEnv:
 - CLIENT_FIELD_SECRET
 - CLIENT_OPS_ID
 - CLIENT_OPS_SECRET
-- MONGO_APP_USERNAME
-- MONGO_APP_PASSWORD
+- MONGO_AUTH_USERNAME
+- MONGO_AUTH_PASSWORD

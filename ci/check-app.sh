@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ENV_NAME="${1:?environment: dev atau prod}"
-APP_HOST="$(bash ci/tofu.sh platform output -json hostnames |
-  python3 -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]])' "$ENV_NAME")"
+APP_HOST="${APP_HOST:-$(bash ci/tofu.sh platform output -json hostnames |
+  python3 -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]])' "$ENV_NAME")}"
 
 check() {
   local method="$1" path="$2" expected="$3" code

@@ -9,3 +9,5 @@ spec:
   # Nilai khusus MongoDB (storage, database untuk Job mongo-init) sesuai charts/mongodb
   values:
     database: bnpb
+    networkPolicy:
+      allowFrom: [aggregator, auth-service]

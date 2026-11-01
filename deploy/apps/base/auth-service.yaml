@@ -6,6 +6,8 @@ spec:
   chart:
     spec:
       chart: ./charts/service
+  dependsOn:
+    - name: mongodb
   # Nilai khusus service (port, env, HTTPRoute /login dan /refresh, HPA) sesuai charts/service
   values:
     port: 8084
@@ -17,7 +19,7 @@ spec:
       JWT_ISSUER: bnpb-auth
       JWT_AUDIENCE: client-api
       JWT_PRIVATE_KEY_PATH: /run/keys/jwt_private.pem
-      AUTH_STATE_PATH: /data/revoked-refresh-tokens.json
+      AUTH_MONGO_DB: bnpb
     secretEnv:
       - CLIENT_MEDIA_ID
       - CLIENT_MEDIA_SECRET
@@ -25,8 +27,11 @@ spec:
       - CLIENT_FIELD_SECRET
       - CLIENT_OPS_ID
       - CLIENT_OPS_SECRET
-    writablePaths:
-      - /data
+      - MONGO_APP_USERNAME
+      - MONGO_APP_PASSWORD
+    extraEnv:
+      - name: AUTH_MONGO_URI
+        value: mongodb://$(MONGO_APP_USERNAME):$(MONGO_APP_PASSWORD)@mongodb:27017/bnpb?authSource=bnpb
     resources:
       requests:
         cpu: 50m
@@ -34,8 +39,6 @@ spec:
       limits:
         cpu: 500m
         memory: 256Mi
-    autoscaling:
-      maxReplicas: 1
     route:
       enabled: true
       paths: [/login, /refresh]

@@ -7,4 +7,5 @@ spec:
     spec:
       chart: ./charts/mongodb
   # Nilai khusus MongoDB (storage, database untuk Job mongo-init) sesuai charts/mongodb
-  values: {}
+  values:
+    database: bnpb

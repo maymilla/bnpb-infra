@@ -1,0 +1,4 @@
+clusterId: 5L6g3nShT-eMCtK--X86sw
+topic:
+  name: bnpb.hazard-events.v1
+  partitions: 3

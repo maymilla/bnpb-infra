@@ -1,0 +1,10 @@
+kafka charts/kafka
+mongodb charts/mongodb
+bmkg-mock charts/service
+pvmbg-mock charts/service
+auth-service charts/service
+aggregator charts/service
+client-api charts/service
+consumer-dashboard charts/service
+consumer-notifier charts/service
+consumer-regional charts/service

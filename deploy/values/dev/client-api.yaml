@@ -1,0 +1,28 @@
+autoscaling:
+  maxReplicas: 3
+env:
+  AGGREGATOR_BASE_URL: http://aggregator:8083
+  AUTH_BASE_URL: http://auth-service:8084
+  AUTH_JWKS_URL: http://auth-service:8084/.well-known/jwks.json
+  CLIENT_API_MAX_CONCURRENCY: '200'
+  CLIENT_API_PORT: '8080'
+  HTTP_CLIENT_TIMEOUT_MS: '5000'
+  JWT_AUDIENCE: client-api
+  JWT_ISSUER: bnpb-auth
+  LOG_LEVEL: info
+  MAX_CONCURRENT_REQUESTS: '200'
+  STALE_THRESHOLD_SECONDS: '30'
+port: 8080
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+route:
+  enabled: true
+  paths:
+  - /hazards
+test:
+  enabled: true

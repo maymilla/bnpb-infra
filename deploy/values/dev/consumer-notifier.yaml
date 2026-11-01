@@ -1,0 +1,10 @@
+autoscaling:
+  maxReplicas: 3
+env:
+  CONSUMER_NOTIFIER_PORT: '8086'
+  KAFKA_BROKERS: kafka:9092
+  KAFKA_GROUP_ID: bnpb.notifier
+  KAFKA_TOPIC: bnpb.hazard-events.v1
+  LOG_LEVEL: info
+  NOTIFIER_SEND_DELAY_MS: '0'
+port: 8086

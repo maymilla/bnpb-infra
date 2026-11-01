@@ -1,0 +1,16 @@
+env:
+  LOG_LEVEL: info
+  PVMBG_DELAY_MAX_MS: '3000'
+  PVMBG_DELAY_MIN_MS: '500'
+  PVMBG_EVENT_INTERVAL_SECONDS: '10'
+  PVMBG_OUTAGE_MODE: error
+  PVMBG_PORT: '8082'
+  PVMBG_SCHEMA_VERSION: '1'
+  PVMBG_SEED_COUNT: '20'
+networkPolicy:
+  allowFrom:
+  - aggregator
+port: 8082
+secretEnv:
+- PVMBG_TOKEN
+- PVMBG_ADMIN_TOKEN

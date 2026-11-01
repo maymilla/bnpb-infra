@@ -29,3 +29,5 @@ spec:
       gatewayName: bnpb
       serviceAccount: bnpb-app
       secretProviderClass: bnpb-secrets
+    networkPolicy:
+      egressEnabled: true

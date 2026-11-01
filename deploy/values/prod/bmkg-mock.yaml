@@ -8,6 +8,7 @@ env:
 networkPolicy:
   allowFrom:
   - aggregator
+  egressEnabled: true
 port: 8081
 secretEnv:
 - BMKG_API_KEY

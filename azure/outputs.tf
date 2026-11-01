@@ -80,3 +80,8 @@ output "loadtest_client_id" {
   description = "Client ID identity job load test bnpb-app (AZURE_LOADTEST_CLIENT_ID di CI variable bnpb-app, environment dev)"
   value       = azurerm_user_assigned_identity.loadtest.client_id
 }
+
+output "acr_cleanup_client_id" {
+  description = "Client ID identity job acr-retention (AZURE_ACR_CLEANUP_CLIENT_ID di CI variable bnpb-infra)"
+  value       = azurerm_user_assigned_identity.acr_cleanup.client_id
+}

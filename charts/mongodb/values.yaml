@@ -1,0 +1,39 @@
+global:
+  registry: ""
+  environment: ""
+  serviceAccount: bnpb-app
+  secretProviderClass: bnpb-secrets
+
+image:
+  repository: mirror/mongo
+  tag: "7.0"
+  pullPolicy: IfNotPresent
+
+port: 27017
+database: bnpb
+wiredTigerCacheSizeGB: "0.25"
+
+persistence:
+  size: 4Gi
+  storageClassName: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 768Mi
+
+init:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+networkPolicy:
+  allowFrom:
+    - aggregator

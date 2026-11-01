@@ -16,4 +16,16 @@ patches:
           global:
             environment: dev
             hostname: ${DEV_HOSTNAME}
+  - target:
+      kind: HelmRelease
+      name: auth-service
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: auth-service
+      spec:
+        values:
+          env:
+            ACCESS_TOKEN_TTL_SECONDS: "900"
   - path: image-tags.yaml

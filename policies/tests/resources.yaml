@@ -783,6 +783,33 @@ spec:
         path: /health
         port: 8080
 ---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-acme-solver
+  namespace: bnpb-dev
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: acmesolver
+    image: ${ACR_LOGIN_SERVER}/mirror/cert-manager-acmesolver:v1.21.3
+    securityContext:
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 64Mi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:

@@ -10,6 +10,23 @@ variable "traefik_chart_version" {
   default     = "41.5.0"
 }
 
+variable "cert_manager_chart_version" {
+  description = "Versi chart cert-manager. Samakan tag acmesolver di ci/mirror-images.txt"
+  type        = string
+  default     = "v1.21.3"
+}
+
+variable "tls_issuer" {
+  description = "ClusterIssuer untuk sertifikat: letsencrypt-staging (uji, tidak dipercaya browser) atau letsencrypt-prod"
+  type        = string
+  default     = "letsencrypt-staging"
+
+  validation {
+    condition     = contains(["letsencrypt-staging", "letsencrypt-prod"], var.tls_issuer)
+    error_message = "tls_issuer harus letsencrypt-staging atau letsencrypt-prod."
+  }
+}
+
 variable "ingress_ip" {
   description = "IP publik statis untuk Traefik"
   type        = string
@@ -142,6 +159,7 @@ variable "app_secrets" {
 }
 
 locals {
-  ip_dashed = replace(var.ingress_ip, ".", "-")
-  hostnames = { for k, e in var.environments : k => "${e.subdomain}.${local.ip_dashed}.sslip.io" }
+  ip_dashed  = replace(var.ingress_ip, ".", "-")
+  hostnames  = { for k, e in var.environments : k => "${e.subdomain}.${local.ip_dashed}.sslip.io" }
+  tls_secret = "bnpb-tls"
 }

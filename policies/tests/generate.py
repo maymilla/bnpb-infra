@@ -170,6 +170,22 @@ def main():
     for p in POD_LEVEL:
         expect(p, "Pod", "bad-pod-dockerhub", "fail" if p == "bnpb-restrict-image-registries" else "pass")
 
+    # Pod solver HTTP-01 buatan cert-manager (pkg/issuer/acme/http/pod.go). Harus lolos supaya sertifikat bisa terbit.
+    resources.append({"apiVersion": "v1", "kind": "Pod",
+                      "metadata": {"name": "good-acme-solver", "namespace": NS},
+                      "spec": {
+                          "securityContext": {"runAsNonRoot": True, "seccompProfile": {"type": "RuntimeDefault"}},
+                          "containers": [{
+                              "name": "acmesolver",
+                              "image": f"{REG}/mirror/cert-manager-acmesolver:v1.21.3",
+                              "securityContext": {"readOnlyRootFilesystem": True, "allowPrivilegeEscalation": False,
+                                                  "capabilities": {"drop": ["ALL"]}},
+                              "resources": {"requests": {"cpu": "10m", "memory": "64Mi"},
+                                            "limits": {"cpu": "100m", "memory": "64Mi"}},
+                          }]}})
+    for p in POD_LEVEL:
+        expect(p, "Pod", "good-acme-solver", "pass")
+
     outside = deployment("outside-traefik", broken(set_(["image"], "docker.io/traefik:v3.7.13")), namespace="traefik")
     outside["spec"]["template"]["spec"]["containers"][0]["securityContext"] = {}
     resources.append(outside)

@@ -1,3 +1,4 @@
 docker.io/apache/kafka:3.9.0           mirror/kafka:3.9.0
 docker.io/library/mongo:7.0            mirror/mongo:7.0
 docker.io/provectuslabs/kafka-ui:v0.7.2 mirror/kafka-ui:v0.7.2
+quay.io/jetstack/cert-manager-acmesolver:v1.21.3 mirror/cert-manager-acmesolver:v1.21.3

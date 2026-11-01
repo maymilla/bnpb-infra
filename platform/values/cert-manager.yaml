@@ -1,0 +1,25 @@
+# Request kecil: 2 node B2as_v2 dibagi Traefik, Kyverno, Flux, cert-manager, dan 2 environment aplikasi.
+crds:
+  enabled: true
+config:
+  apiVersion: controller.config.cert-manager.io/v1alpha1
+  kind: ControllerConfiguration
+  gatewayAPI:
+    enabled: true
+global:
+  leaderElection:
+    namespace: cert-manager
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+webhook:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+cainjector:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi

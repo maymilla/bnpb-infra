@@ -1039,6 +1039,42 @@ results:
   result: pass
 - isValidatingPolicy: true
   policy: bnpb-require-run-as-nonroot
+  kind: Pod
+  resources:
+  - good-acme-solver
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-ro-rootfs
+  kind: Pod
+  resources:
+  - good-acme-solver
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-privilege-escalation
+  kind: Pod
+  resources:
+  - good-acme-solver
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-resource-limits
+  kind: Pod
+  resources:
+  - good-acme-solver
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-restrict-image-registries
+  kind: Pod
+  resources:
+  - good-acme-solver
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-disallow-latest-tag
+  kind: Pod
+  resources:
+  - good-acme-solver
+  result: pass
+- isValidatingPolicy: true
+  policy: bnpb-require-run-as-nonroot
   kind: Deployment
   resources:
   - outside-traefik

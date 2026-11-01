@@ -28,6 +28,17 @@ code="$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 "http:/
 echo "http://$host/ -> HTTP $code (404 dari Traefik: belum ada atau tidak ada route untuk path ini)"
 [ "$code" = "404" ]
 
+echo "== HTTPS (selama issuer staging sertifikat belum dipercaya, jadi curl -k)"
+for ns in bnpb-dev bnpb-prod; do
+  kubectl -n "$ns" wait certificates.cert-manager.io/bnpb-tls --for=condition=Ready --timeout=300s || {
+    kubectl -n "$ns" describe certificates.cert-manager.io/bnpb-tls
+    exit 1
+  }
+done
+code="$(curl -sk -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 "https://$host/")"
+echo "https://$host/ -> HTTP $code"
+[ "$code" = "404" ]
+
 echo "== Flux"
 for c in source kustomize helm notification image-reflector image-automation; do
   kubectl -n flux-system rollout status "deploy/$c-controller" --timeout=180s

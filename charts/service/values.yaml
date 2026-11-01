@@ -51,6 +51,7 @@ podDisruptionBudget:
 route:
   enabled: false
   paths: []
+  rateLimit: {}
 
 networkPolicy:
   allowFrom: []

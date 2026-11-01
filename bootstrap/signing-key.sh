@@ -1,5 +1,7 @@
 set -euo pipefail
 
+export MSYS_NO_PATHCONV=1
+
 RG="${RG:-rg-bnpb-tubes1}"
 VAULT="${VAULT:-kv-bnpb-g06-ops}"
 KEY="${KEY:-cosign-bnpb}"
@@ -40,7 +42,7 @@ if [ -z "$(assigned "Key Vault Crypto User" "$KEY_SCOPE" "$SIGNER_ID")" ]; then
 fi
 
 log "Public key (untuk policy Kyverno verifyImages)"
-PUB="$(mktemp)"
+PUB="cosign-${KEY}.pub"
 trap 'rm -f "$PUB"' EXIT
 rm -f "$PUB"
 az keyvault key download --vault-name "$VAULT" --name "$KEY" --encoding PEM --file "$PUB"

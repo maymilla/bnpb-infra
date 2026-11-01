@@ -1,0 +1,48 @@
+global:
+  registry: ""
+  environment: ""
+  serviceAccount: bnpb-app
+
+image:
+  repository: mirror/kafka
+  tag: "3.9.0"
+  pullPolicy: IfNotPresent
+
+clusterId: ""
+port: 9092
+controllerPort: 9093
+heapOpts: "-Xms384m -Xmx512m"
+
+persistence:
+  size: 4Gi
+  storageClassName: ""
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+topic:
+  name: bnpb.hazard-events.v1
+  partitions: 3
+  retentionMs: 86400000
+
+init:
+  heapOpts: "-Xmx256m"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+networkPolicy:
+  allowFrom:
+    - aggregator
+    - consumer-dashboard
+    - consumer-notifier
+    - consumer-regional

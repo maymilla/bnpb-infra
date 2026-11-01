@@ -52,7 +52,7 @@ variable "kyverno_chart_version" {
 variable "policy_action" {
   description = "Aksi semua policy Kyverno: Audit (hanya mencatat) atau Deny (menolak). Masuk ke ConfigMap cluster-vars, diterapkan Flux. Ganti lewat commit."
   type        = string
-  default     = "Audit"
+  default     = "Deny"
 
   validation {
     condition     = contains(["Audit", "Deny"], var.policy_action)

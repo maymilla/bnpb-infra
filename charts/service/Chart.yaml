@@ -1,0 +1,5 @@
+apiVersion: v2
+name: service
+description: Chart generik untuk 8 service Go BNPB, satu release per service per environment
+type: application
+version: 0.1.0

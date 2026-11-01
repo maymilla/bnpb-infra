@@ -1,0 +1,52 @@
+global:
+  registry: ""
+  imageTag: ""
+  environment: ""
+  hostname: ""
+  gatewayName: bnpb
+  serviceAccount: bnpb-app
+  secretProviderClass: bnpb-secrets
+
+image:
+  repository: ""
+  pullPolicy: IfNotPresent
+
+port: 8080
+
+env: {}
+secretEnv: []
+extraEnv: []
+writablePaths: []
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+probes:
+  liveness:
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readiness:
+    initialDelaySeconds: 2
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 2
+  targetCPUUtilizationPercentage: 70
+  scaleDownStabilizationWindowSeconds: 120
+
+route:
+  enabled: false
+  paths: []
+
+networkPolicy:
+  allowFrom: []

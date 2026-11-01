@@ -38,3 +38,9 @@ spec:
       paths: [/hazards]
     test:
       enabled: true
+    networkPolicy:
+      egressTo:
+        - name: aggregator
+          port: 8083
+        - name: auth-service
+          port: 8084

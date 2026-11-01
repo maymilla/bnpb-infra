@@ -44,3 +44,6 @@ spec:
       paths: [/login, /refresh]
     networkPolicy:
       allowFrom: [client-api, client-api-test]
+      egressTo:
+        - name: mongodb
+          port: 27017

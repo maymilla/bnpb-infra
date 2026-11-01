@@ -7,6 +7,10 @@ env:
   KAFKA_TOPIC: bnpb.hazard-events.v1
   LOG_LEVEL: info
   NOTIFIER_SEND_DELAY_MS: '0'
+networkPolicy:
+  egressTo:
+  - name: kafka
+    port: 9092
 port: 8086
 resources:
   limits:

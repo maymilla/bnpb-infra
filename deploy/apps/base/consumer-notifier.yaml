@@ -27,3 +27,7 @@ spec:
         memory: 256Mi
     autoscaling:
       maxReplicas: 3
+    networkPolicy:
+      egressTo:
+        - name: kafka
+          port: 9092

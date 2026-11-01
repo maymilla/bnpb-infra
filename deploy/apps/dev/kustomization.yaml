@@ -16,6 +16,8 @@ patches:
           global:
             environment: dev
             hostname: ${DEV_HOSTNAME}
+          networkPolicy:
+            egressEnabled: true
   - target:
       kind: HelmRelease
       name: auth-service

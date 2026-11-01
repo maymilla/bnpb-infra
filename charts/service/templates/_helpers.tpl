@@ -24,3 +24,18 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- $repo := .Values.image.repository | default (printf "bnpb/%s" .Release.Name) -}}
 {{ printf "%s/%s:%s" $registry $repo $tag }}
 {{- end }}
+
+{{- define "service.dnsEgress" -}}
+- to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+  ports:
+    - port: 53
+      protocol: UDP
+    - port: 53
+      protocol: TCP
+{{- end }}

@@ -40,4 +40,4 @@ spec:
       enabled: true
       paths: [/login, /refresh]
     networkPolicy:
-      allowFrom: [client-api]
+      allowFrom: [client-api, client-api-test]

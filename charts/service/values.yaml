@@ -55,3 +55,10 @@ route:
 networkPolicy:
   allowFrom: []
 
+test:
+  enabled: false
+  image:
+    repository: mirror/curl
+    tag: "8.23.0"
+  authUrl: http://auth-service:8084
+  path: /hazards?type=SEISMIC&limit=1

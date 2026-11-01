@@ -7,3 +7,10 @@ env:
   KAFKA_TOPIC: bnpb.hazard-events.v1
   LOG_LEVEL: info
 port: 8087
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi

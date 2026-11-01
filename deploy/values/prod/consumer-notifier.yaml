@@ -8,3 +8,10 @@ env:
   LOG_LEVEL: info
   NOTIFIER_SEND_DELAY_MS: '0'
 port: 8086
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi

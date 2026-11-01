@@ -16,4 +16,16 @@ patches:
           global:
             environment: prod
             hostname: ${PROD_HOSTNAME}
+  - target:
+      kind: HelmRelease
+      name: client-api
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: client-api
+      spec:
+        values:
+          autoscaling:
+            maxReplicas: 4
   - path: image-tags.yaml

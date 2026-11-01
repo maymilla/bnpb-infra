@@ -10,4 +10,29 @@ spec:
     - name: aggregator
     - name: auth-service
   # Nilai khusus service (port, env, HTTPRoute /hazards, HPA) sesuai charts/service
-  values: {}
+  values:
+    port: 8080
+    env:
+      LOG_LEVEL: info
+      CLIENT_API_PORT: "8080"
+      AGGREGATOR_BASE_URL: http://aggregator:8083
+      AUTH_BASE_URL: http://auth-service:8084
+      AUTH_JWKS_URL: http://auth-service:8084/.well-known/jwks.json
+      JWT_ISSUER: bnpb-auth
+      JWT_AUDIENCE: client-api
+      CLIENT_API_MAX_CONCURRENCY: "200"
+      MAX_CONCURRENT_REQUESTS: "200"
+      HTTP_CLIENT_TIMEOUT_MS: "5000"
+      STALE_THRESHOLD_SECONDS: "30"
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    autoscaling:
+      maxReplicas: 3
+    route:
+      enabled: true
+      paths: [/hazards]

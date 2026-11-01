@@ -183,3 +183,25 @@ chart-check:
   needs: []
   script:
     - bash ci/chart-check.sh
+
+iac-scan:
+  stage: validate
+  extends: .check_rules
+  needs: []
+  before_script: []
+  cache:
+    key: trivy-v1
+    paths: [.cache/]
+  variables:
+    TRIVY_VERSION: "0.76.1"
+    TRIVY_SHA256: c7cbe3137fb8a48a17574bede3dd6beb16742d1e9772929940fc90082c39d9c0
+  script:
+    - command -v tar >/dev/null && command -v gzip >/dev/null || tdnf install -y -q tar gzip
+    - mkdir -p .cache/bin
+    - |
+      if ! .cache/bin/trivy --version 2>/dev/null | grep -q "$TRIVY_VERSION"; then
+        curl -fsSLo /tmp/trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+        echo "${TRIVY_SHA256}  /tmp/trivy.tgz" | sha256sum -c -
+        tar -xzf /tmp/trivy.tgz -C .cache/bin trivy
+      fi
+    - for d in azure platform charts; do .cache/bin/trivy config --cache-dir .cache/trivy --severity HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore.yaml "$d"; done

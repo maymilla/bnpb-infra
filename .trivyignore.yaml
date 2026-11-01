@@ -1,0 +1,9 @@
+misconfigurations:
+  - id: AZU-0013
+    paths:
+      - "keyvault.tf"
+    statement: "Key Vault tetap bisa dijangkau jaringan publik. Akses dijaga Entra RBAC; firewall IP ditunda karena IP laptop pengisi secret berubah-ubah (improvements P2-4)."
+  - id: AZU-0041
+    paths:
+      - "main.tf"
+    statement: "API server AKS tidak dibatasi IP karena runner dan anggota tim memakai IP dinamis. Akses dijaga Entra ID + Azure RBAC, local account mati."

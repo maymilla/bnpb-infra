@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "kafka.labels" . | nindent 8 }}
+        {{- include "kafka.podLabels" . | nindent 8 }}
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:

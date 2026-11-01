@@ -12,7 +12,7 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "service.labels" . | nindent 8 }}
+        {{- include "service.podLabels" . | nindent 8 }}
         {{- if .Values.secretEnv }}
         azure.workload.identity/use: "true"
         {{- end }}

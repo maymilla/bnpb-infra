@@ -35,7 +35,7 @@ metadata:
 spec:
   values:
     global:
-      imageTag: "20261031-0225-034401d6" # {"$imagepolicy": "flux-system:client-api:tag"}
+      imageTag: "20261101-1303-68c907a2" # {"$imagepolicy": "flux-system:client-api:tag"}
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease

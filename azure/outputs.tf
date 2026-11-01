@@ -75,3 +75,8 @@ output "runner_public_ip" {
   value       = azurerm_public_ip.runner.ip_address
 }
 */
+
+output "loadtest_client_id" {
+  description = "Client ID identity job load test bnpb-app (AZURE_LOADTEST_CLIENT_ID di CI variable bnpb-app, environment dev)"
+  value       = azurerm_user_assigned_identity.loadtest.client_id
+}

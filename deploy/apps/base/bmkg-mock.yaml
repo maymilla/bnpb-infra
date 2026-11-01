@@ -7,4 +7,16 @@ spec:
     spec:
       chart: ./charts/service
   # Nilai khusus service (port, env, HPA) sesuai charts/service
-  values: {}
+  values:
+    port: 8081
+    env:
+      LOG_LEVEL: info
+      BMKG_PORT: "8081"
+      BMKG_DELAY_MIN_MS: "50"
+      BMKG_DELAY_MAX_MS: "150"
+      BMKG_SEED_COUNT: "20"
+      BMKG_EVENT_INTERVAL_SECONDS: "10"
+    secretEnv:
+      - BMKG_API_KEY
+    networkPolicy:
+      allowFrom: [aggregator]

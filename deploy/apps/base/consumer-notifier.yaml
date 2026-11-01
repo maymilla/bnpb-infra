@@ -9,4 +9,14 @@ spec:
   dependsOn:
     - name: kafka
   # Nilai khusus service (port, env, HPA) sesuai charts/service
-  values: {}
+  values:
+    port: 8086
+    env:
+      LOG_LEVEL: info
+      CONSUMER_NOTIFIER_PORT: "8086"
+      NOTIFIER_SEND_DELAY_MS: "0"
+      KAFKA_BROKERS: kafka:9092
+      KAFKA_TOPIC: bnpb.hazard-events.v1
+      KAFKA_GROUP_ID: bnpb.notifier
+    autoscaling:
+      maxReplicas: 3

@@ -168,3 +168,18 @@ promote-prod:
     - apk add --no-cache git openssh-client
   script:
     - sh ci/promote-prod.sh
+
+.check_rules:
+  rules:
+    - if: $IMAGE_TAG
+      when: never
+    - if: $PROMOTE == "true"
+      when: never
+    - when: on_success
+
+chart-check:
+  stage: validate
+  extends: .check_rules
+  needs: []
+  script:
+    - bash ci/chart-check.sh

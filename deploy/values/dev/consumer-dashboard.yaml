@@ -1,0 +1,9 @@
+autoscaling:
+  maxReplicas: 3
+env:
+  CONSUMER_DASHBOARD_PORT: '8085'
+  KAFKA_BROKERS: kafka:9092
+  KAFKA_GROUP_ID: bnpb.dashboard
+  KAFKA_TOPIC: bnpb.hazard-events.v1
+  LOG_LEVEL: info
+port: 8085

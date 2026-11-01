@@ -1,0 +1,96 @@
+{{- if .Values.test.enabled }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Release.Name }}-test
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}-test
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/part-of: bnpb
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  serviceAccountName: {{ .Values.global.serviceAccount }}
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: smoke
+      image: {{ printf "%s/%s:%s" (required "global.registry wajib diisi" .Values.global.registry) .Values.test.image.repository .Values.test.image.tag }}
+      command:
+        - /bin/sh
+        - -c
+        - |
+          set -eu
+          token="$(curl -fsS -m 10 -H 'Content-Type: application/json' \
+            -d "{\"username\":\"$CLIENT_ID\",\"password\":\"$CLIENT_SECRET\"}" \
+            "$AUTH_URL/login" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')"
+          [ -n "$token" ] || { echo "login gagal"; exit 1; }
+          code="$(curl -sS -m 10 -o /tmp/body -w '%{http_code}' \
+            -H "Authorization: Bearer $token" "$API_URL{{ .Values.test.path }}")"
+          [ "$code" = 200 ] || { echo "{{ .Values.test.path }} HTTP $code"; cat /tmp/body; exit 1; }
+          echo "smoke ok: login + {{ .Values.test.path }} HTTP 200"
+      env:
+        - name: AUTH_URL
+          value: {{ .Values.test.authUrl | quote }}
+        - name: API_URL
+          value: "http://{{ .Release.Name }}:{{ .Values.port }}"
+        - name: CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: bnpb-secrets
+              key: CLIENT_MEDIA_ID
+        - name: CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: bnpb-secrets
+              key: CLIENT_MEDIA_SECRET
+      securityContext:
+        runAsNonRoot: true
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+        seccompProfile:
+          type: RuntimeDefault
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir:
+        sizeLimit: 8Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-test
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "service.selectorLabels" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Release.Name }}-test
+      ports:
+        - port: http
+          protocol: TCP
+{{- end }}

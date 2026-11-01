@@ -1,0 +1,13 @@
+env:
+  BMKG_DELAY_MAX_MS: '150'
+  BMKG_DELAY_MIN_MS: '50'
+  BMKG_EVENT_INTERVAL_SECONDS: '10'
+  BMKG_PORT: '8081'
+  BMKG_SEED_COUNT: '20'
+  LOG_LEVEL: info
+networkPolicy:
+  allowFrom:
+  - aggregator
+port: 8081
+secretEnv:
+- BMKG_API_KEY

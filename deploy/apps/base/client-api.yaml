@@ -36,3 +36,5 @@ spec:
     route:
       enabled: true
       paths: [/hazards]
+    test:
+      enabled: true

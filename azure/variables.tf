@@ -105,3 +105,9 @@ variable "runner_ssh_allowed_cidrs" {
   default     = []
 }
 */
+
+variable "loadtest_secrets" {
+  description = "Secret di Key Vault dev yang boleh dibaca job load test bnpb-app"
+  type        = list(string)
+  default     = ["client-media-id", "client-media-secret"]
+}

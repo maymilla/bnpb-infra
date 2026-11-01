@@ -34,8 +34,10 @@ spec:
       limits:
         cpu: 500m
         memory: 256Mi
+    autoscaling:
+      maxReplicas: 1
     route:
       enabled: true
       paths: [/login, /refresh]
     networkPolicy:
-      allowFrom: [client-api]
+      allowFrom: [client-api, client-api-test]

@@ -1,20 +1,20 @@
 # bnpb-infra
 
-Infrastruktur, Kubernetes, Kyverno, dan dokumentasi desain untuk BNPB Hazard Gateway, di Azure.
+Konfigurasi infrastruktur dan Kubernetes untuk BNPB Hazard Gateway di Azure, beserta policy Kyverno dan dokumentasi desainnya.
 
 ## Isi repo
 
-| Folder | Pemilik | Isi |
-| --- | --- | --- |
-| `bootstrap/` | B | Sekali jalan oleh manusia: identity pipeline dan login OIDC, pengisian Key Vault |
-| `azure/` | B | OpenTofu: ACR, AKS, IP publik, Key Vault, identity aplikasi |
-| `platform/` | B | OpenTofu: CRD Gateway API, Traefik, namespace (label PSA), NetworkPolicy, Gateway, engine Kyverno, Flux dan ConfigMap `cluster-vars`, ServiceAccount dan SecretProviderClass |
-| `policies/` | B | 9 `ValidatingPolicy` Kyverno (diterapkan Flux) dan `tests/` (`kyverno test`) |
-| `charts/` | A | Chart generik `charts/service`, serta `charts/kafka` dan `charts/mongodb` |
-| `deploy/flux/` | B | Flux: urutan policies → apps, image automation dev, commit status GitLab |
-| `deploy/apps/` | A dan B | HelmRelease per service (`base/`), overlay `dev/` dan `prod/` dengan `image-tags.yaml` |
-| `deploy/releases.txt`, `deploy/values/` | A | Hanya untuk `ci/deploy.sh`, titik mundur kalau Flux bermasalah |
-| `ci/` | B | Skrip pipeline |
+| Folder | Isi |
+| --- | --- |
+| `bootstrap/` | Langkah manual satu kali untuk menyiapkan identity pipeline, login OIDC, dan mengisi Key Vault |
+| `azure/` | OpenTofu: ACR, AKS, IP publik, Key Vault, identity aplikasi |
+| `platform/` | OpenTofu: CRD Gateway API, Traefik, namespace (label PSA), NetworkPolicy, Gateway, engine Kyverno, Flux dan ConfigMap `cluster-vars`, ServiceAccount dan SecretProviderClass |
+| `policies/` | 9 `ValidatingPolicy` Kyverno (diterapkan Flux) dan `tests/` (`kyverno test`) |
+| `charts/` | Chart generik `charts/service`, serta `charts/kafka` dan `charts/mongodb` |
+| `deploy/flux/` | Flux: urutan policies → apps, image automation dev, commit status GitLab |
+| `deploy/apps/` | HelmRelease per service (`base/`), overlay `dev/` dan `prod/` dengan `image-tags.yaml` |
+| `deploy/releases.txt`, `deploy/values/` | Dipakai oleh `ci/deploy.sh` sebagai opsi cadangan jika Flux bermasalah |
+| `ci/` | Skrip pipeline |
 
 ## Arsitektur
 
@@ -51,26 +51,26 @@ Infrastruktur, Kubernetes, Kyverno, dan dokumentasi desain untuk BNPB Hazard Gat
 | --- | --- |
 | AKS tier Free, Kubernetes 1.35 | Control plane gratis. 1.35 adalah versi tertinggi yang didukung Kyverno 1.19. |
 | Login OIDC dengan managed identity | Tidak ada password Azure di GitLab. `id-bnpb-gitlab` hanya menerima token dari branch `main` bnpb-infra. Hak RBAC Administrator-nya dibatasi kondisi ABAC ke role tertentu, jadi tidak bisa menaikkan haknya sendiri. |
-| Hak pipeline dibatasi ke satu resource group | Pipeline tidak bisa menyentuh resource lain di subscription. |
-| ACR Basic, admin user mati | Image hanya dari registry sendiri. AKS menarik lewat identity, tanpa pull secret. |
+| Hak pipeline dibatasi ke satu resource group | Pipeline hanya dapat mengakses resource di group tersebut dalam subscription. |
+| ACR Basic, admin user mati | Image diambil dari registry sendiri. AKS menariknya menggunakan identity, tanpa pull secret. |
 | Image pihak ketiga di-mirror dengan `az acr import` | Kyverno menolak registry luar. `az acr import` tidak memakai ACR Tasks yang diblokir di langganan kredit gratis. |
-| Key Vault per environment + CSI driver + workload identity | Secret tidak pernah ada di git, CI variable, nilai Helm, atau state OpenTofu. Pod dev tidak bisa membaca secret prod. |
-| Isi Key Vault lewat `bootstrap/fill-secrets.sh` | Nilai acak dibuat dan dikirim langsung ke Key Vault oleh manusia, jadi tidak tersimpan di state. |
+| Key Vault per environment + CSI driver + workload identity | Secret tidak disimpan di git, CI variable, nilai Helm, maupun state OpenTofu. Pod dev juga tidak dapat membaca secret prod. |
+| Isi Key Vault lewat `bootstrap/fill-secrets.sh` | Manusia membuat nilai acak dan mengirimkannya langsung ke Key Vault agar nilai tersebut tidak masuk ke state. |
 | Traefik + Gateway API, IP publik statis, sslip.io | ingress-nginx sudah pensiun. IP statis membuat hostname tetap. sslip.io memberi DNS gratis. |
-| Hanya `/hazards`, `/login`, `/refresh` yang dibuka | Prinsip "buka sesedikit mungkin". `/health` untuk probe dan JWKS untuk client-api diakses dari dalam cluster. |
+| Hanya `/hazards`, `/login`, `/refresh` yang dibuka | Endpoint dibuka seperlunya. `/health` untuk probe dan JWKS untuk client-api hanya diakses dari dalam cluster. |
 | Kyverno 1.19.2, `ValidatingPolicy` | `ClusterPolicy` sudah deprecated dan dihapus di 1.20. |
-| Satu policy per aturan | Setiap ketentuan punya bukti penolakannya sendiri. |
+| Satu policy per aturan | Setiap ketentuan dapat diuji dengan kasus penolakan tersendiri. |
 | Policy hanya di namespace berlabel `bnpb.io/env` | Traefik, Kyverno, dan komponen AKS tidak ikut diperiksa. |
 | Kafka dan MongoDB dikecualikan dari aturan HPA | Menambah replika komponen stateful tanpa replikasi memecah data. Keduanya StatefulSet 1 replika dengan PVC, tetap kena aturan keamanan, limit, dan probe. |
-| Satu release Helm per service | Kegagalan dan rollback per service. HelmRelease Flux me-rollback release yang pod-nya tidak Ready atau ditolak Kyverno. |
-| Deploy pull-based dengan Flux | Git jadi sumber kebenaran, dan CI tidak memegang akses cluster untuk deploy. Flux dipasang OpenTofu, sisanya (policy, HelmRelease, image automation) dibaca Flux dari `deploy/flux/`. `ci/deploy.sh` disimpan sebagai titik mundur. |
-| Policy diterapkan Flux, engine Kyverno oleh OpenTofu | Policy ikut alur Git yang sama dengan aplikasi, dan Kustomization `policies` selesai lebih dulu sebelum `apps-dev`/`apps-prod`. Awalan ACR dan Audit/Deny diisi dari ConfigMap `cluster-vars`. |
-| Image automation hanya untuk dev | Tag `<YYYYMMDD-HHMM>-<sha>` bisa diurutkan menurut waktu. Prod hanya berubah lewat `promote-prod`, jadi yang masuk prod sudah berjalan di dev. |
+| Satu release Helm per service | Kegagalan maupun rollback dapat ditangani per service. HelmRelease Flux me-rollback release jika pod tidak Ready atau ditolak Kyverno. |
+| Deploy pull-based dengan Flux | Git menjadi sumber kebenaran, sementara CI tidak memakai akses cluster untuk deploy. OpenTofu memasang Flux; Flux membaca policy, HelmRelease, dan image automation dari `deploy/flux/`. `ci/deploy.sh` tetap tersedia sebagai opsi cadangan. |
+| Policy diterapkan Flux, engine Kyverno oleh OpenTofu | Policy mengikuti alur Git aplikasi. Kustomization `policies` diselesaikan sebelum `apps-dev` dan `apps-prod`, sedangkan awalan ACR serta Audit/Deny diambil dari ConfigMap `cluster-vars`. |
+| Image automation hanya untuk dev | Tag `<YYYYMMDD-HHMM>-<sha>` dapat diurutkan berdasarkan waktu. Perubahan prod hanya dilakukan lewat `promote-prod`, sehingga versi yang masuk prod sudah pernah berjalan di dev. |
 | Flux ke GitLab lewat HTTPS + project access token | Port 22 gitlab-edu tertutup dari luar ITB, jadi deploy key (SSH) tidak bisa dipakai dari AKS. Token bot hanya punya `read_repository` dan `write_repository`, dan selain deploy key `promote-prod`, hanya bot itu yang boleh push langsung ke `main`. |
 | Pod Security Admission `restricted`, mode enforce | Menangkap capability yang tidak di-drop dan seccomp yang tidak diset, yang tidak diperiksa policy Kyverno. |
 | NetworkPolicy default-deny ingress | Hanya Traefik yang bisa menjangkau pod aplikasi. Lalu lintas antar-pod dibuka per service oleh chart, seperti jaringan `app-net`/`store-net` di Compose. Ditegakkan Cilium. |
 | Persetujuan prod lewat protected environment | Instance gitlab-edu berlisensi (deployment approval tersedia). Environment `prod` di-protect dengan approval wajib, dan pemicu tidak boleh menyetujui sendiri. |
-| Prod memakai tag yang sama dengan dev | Yang masuk prod sudah lolos di dev, tanpa build ulang. |
+| Prod memakai tag yang sama dengan dev | Versi yang dipromosikan ke prod sudah berjalan di dev dan tidak perlu di-build ulang. |
 
 ## Policy Kyverno
 
@@ -86,11 +86,11 @@ Infrastruktur, Kubernetes, Kyverno, dan dokumentasi desain untuk BNPB Hazard Gat
 | `bnpb-require-min-replicas` | Minimal 1 replika | Deployment, StatefulSet |
 | `bnpb-require-hpa` | Autoscaling | Deployment |
 
-Uji tanpa cluster: `bash policies/test.sh` (butuh Kyverno CLI 1.19.2). Kalau policy atau kasus berubah, jalankan `python3 policies/tests/generate.py` lalu uji ulang.
+Policy dapat diuji tanpa cluster dengan `bash policies/test.sh` (memerlukan Kyverno CLI 1.19.2). Jika policy atau kasus uji berubah, jalankan `python3 policies/tests/generate.py`, lalu jalankan pengujian lagi.
 
-Di cluster, policy diterapkan Flux lewat `policies/kustomization.yaml`: `${ACR_LOGIN_SERVER}` diganti awalan ACR, dan `validationActions` diganti `${POLICY_ACTION}`. Keduanya dari ConfigMap `flux-system/cluster-vars`. File policy tetap berisi `Deny` supaya `kyverno test` menguji penolakan.
+Di cluster, Flux menerapkan policy melalui `policies/kustomization.yaml`. Nilai `${ACR_LOGIN_SERVER}` diganti dengan awalan ACR, sementara `${POLICY_ACTION}` mengisi `validationActions`. Kedua nilai itu berasal dari ConfigMap `flux-system/cluster-vars`. File policy tetap menggunakan `Deny` agar `kyverno test` menguji penolakan.
 
-**Mode policy:** semua policy berjalan dengan `Deny`, sesuai `default` variabel `policy_action` di `platform/variables.tf`. Untuk mengubahnya, ganti nilai itu lalu merge ke `main`. Job `platform` memperbarui `cluster-vars`, lalu Flux menerapkan ulang policy.
+**Mode policy:** nilai `default` untuk variabel `policy_action` di `platform/variables.tf` membuat semua policy berjalan dengan `Deny`. Untuk menggantinya, ubah nilai tersebut dan merge ke `main`. Job `platform` kemudian memperbarui `cluster-vars`, lalu Flux menerapkan policy kembali.
 
 ## Pipeline
 
@@ -103,9 +103,9 @@ Di cluster, policy diterapkan Flux lewat `policies/kustomization.yaml`: `${ACR_L
 | deploy-dev | Titik mundur: `ci/deploy.sh dev` lalu `ci/check-app.sh dev` | Run pipeline dengan `IMAGE_TAG` |
 | deploy-prod | Titik mundur: manual, setelah `deploy-dev` | sama |
 
-Job yang memakai OIDC (`.azure_job`) hanya jalan di runner bertag `bnpb-protected`. Commit robot (Flux dan `promote-prod`) membawa `[skip ci]`, dan perubahan yang hanya menyentuh `deploy/` atau `policies/` cukup diterapkan Flux tanpa apply OpenTofu.
+Job yang memakai OIDC (`.azure_job`) hanya berjalan di runner dengan tag `bnpb-protected`. Commit dari Flux dan `promote-prod` menyertakan `[skip ci]`. Perubahan yang hanya mengenai `deploy/` atau `policies/` diterapkan oleh Flux tanpa menjalankan apply OpenTofu.
 
-**Rollback prod:** revert commit di `deploy/apps/prod/image-tags.yaml` lewat MR, lalu Flux menerapkannya.
+**Rollback prod:** revert perubahan pada `deploy/apps/prod/image-tags.yaml` melalui MR. Flux akan menerapkan perubahan tersebut.
 
 **Titik mundur tanpa Flux:** hentikan Flux untuk environment itu dulu, karena helm-controller akan mengembalikan release ke isi Git. Setelah itu jalankan **Build → Pipelines → Run pipeline** di `main` dengan `IMAGE_TAG=<tag>`.
 
@@ -118,16 +118,16 @@ for hr in $(kubectl -n bnpb-dev get helmreleases -o name); do kubectl -n bnpb-de
 
 ### 1. Runner harus berada di jaringan ITB
 
-gitlab-edu memutus request **PUT** dan **DELETE** dari luar jaringan ITB (sudah dicoba dari Telkomsel dan Indosat), sedangkan GET dan POST tetap lolos. Runner mengirim status akhir job lewat PUT, dan OpenTofu membuka lock state lewat DELETE. Akibatnya, runner di luar ITB tetap menjalankan job, tetapi job-nya macet biru (`running`) di GitLab sampai timeout.
+gitlab-edu memutus request **PUT** dan **DELETE** yang berasal dari luar jaringan ITB. Hal ini sudah diuji dari Telkomsel dan Indosat; request GET dan POST tetap lolos. Runner memakai PUT untuk mengirim status akhir job, sedangkan OpenTofu memakai DELETE untuk membuka lock state. Karena itu, runner di luar ITB tetap menjalankan job, tetapi statusnya terus biru (`running`) di GitLab sampai timeout.
 
-Cek dulu dari mesin runner. Token sengaja palsu, jadi perintah ini tidak berefek apa pun:
+Jalankan pemeriksaan ini dari mesin runner. Token yang digunakan memang palsu, sehingga perintahnya tidak mengubah apa pun:
 
 ```bash
 curl -sS -o /dev/null -w 'PUT %{http_code}\n'    -X PUT    https://gitlab-edu.itb.ac.id/api/v4/jobs/1
 curl -sS -o /dev/null -w 'DELETE %{http_code}\n' -X DELETE https://gitlab-edu.itb.ac.id/api/v4/projects/1/terraform/state/x/lock
 ```
 
-`401`/`403` berarti siap. `000` atau `Connection reset` berarti diblokir, jadi pindah jaringan dulu.
+Respons `401`/`403` menandakan request mencapai GitLab. Jika hasilnya `000` atau `Connection reset`, request diblokir dan runner perlu pindah jaringan.
 
 | Pilihan runner | Kapan dipakai |
 | --- | --- |
@@ -138,7 +138,7 @@ Runner instance gitlab-edu tidak bisa dipakai, karena hanya menerima tag `gitlab
 
 ### 2. Menyiapkan runner laptop (sekali)
 
-Butuh Docker Desktop yang menyala.
+Docker Desktop harus sudah berjalan.
 
 1. bnpb-infra → Settings → CI/CD → Runners → **New project runner**. Isi tag `bnpb,bnpb-protected` dan biarkan "Run untagged jobs" mati. Salin token `glrt-...`.
 2. Jalankan:
@@ -149,17 +149,17 @@ Butuh Docker Desktop yang menyala.
    ```
 3. Di halaman Runners, runner itu harus berstatus **Online**.
 
-Kalau laptop berpindah jaringan, cukup ulangi tes PUT. Runner tidak perlu didaftarkan ulang.
+Jika laptop berganti jaringan, ulangi tes PUT. Runner tidak perlu didaftarkan lagi.
 
 ### 3. Menjalankan
 
-1. Pastikan laptop ada di Wi-Fi ITB, tes PUT/DELETE lolos, Docker menyala, dan laptop tidak akan tidur selama sekitar 30 menit.
+1. Pastikan laptop terhubung ke Wi-Fi ITB, tes PUT/DELETE berhasil, Docker berjalan, dan laptop tidak masuk mode tidur selama sekitar 30 menit.
 2. Picu pipeline dengan salah satu cara:
    - merge MR ke `main` yang mengubah `azure/`, `platform/`, `ci/`, atau `.gitlab-ci.yml`, atau
    - **Build → Pipelines → Run pipeline**, branch `main`, `IMAGE_TAG` dikosongkan.
 3. Urutan job: `validate` → `azure` (pembuatan AKS sekitar 10 menit) → `mirror-images` dan `platform` → `smoke`.
 4. **Run pertama:** `smoke` berhenti dengan pesan `Secret flux-system/flux-git-auth belum ada`. Buat Secret Flux (langkah 6 di "Menyiapkan dari nol"), lalu **Retry** `smoke`.
-5. Setelah `smoke` hijau, aplikasi dipasang Flux sendiri, tanpa job deploy. Pantau di commit status GitLab, atau dengan `kubectl -n flux-system get kustomizations,helmreleases -A`.
+5. Setelah `smoke` berhasil, Flux memasang aplikasi tanpa job deploy. Pantau statusnya melalui commit status GitLab atau jalankan `kubectl -n flux-system get kustomizations,helmreleases -A`.
 
 ### 4. Kalau ada masalah
 
@@ -204,11 +204,11 @@ Kalau laptop berpindah jaringan, cukup ulangi tes PUT. Runner tidak perlu didaft
    bash bootstrap/fill-secrets.sh dev
    bash bootstrap/fill-secrets.sh prod
    ```
-8. **Deploy pertama** terjadi sendiri setelah chart dari A ada di `charts/` dan pipeline bnpb-app mem-push image bertag `<YYYYMMDD-HHMM>-<sha>`. Flux mengisi tag dev, lalu `promote-prod` mengisi prod.
+8. **Deploy pertama** terjadi sendiri setelah chart ada di `charts/` dan pipeline bnpb-app mem-push image bertag `<YYYYMMDD-HHMM>-<sha>`. Flux mengisi tag dev, lalu `promote-prod` mengisi prod.
 
 Kalau kuota vCPU penuh, ubah `TF_VAR_node_count` atau `TF_VAR_node_vm_size`. Kalau nama ACR atau Key Vault sudah dipakai, ubah `TF_VAR_acr_name` atau `TF_VAR_key_vault_prefix` (sesuaikan juga `VAULT` saat menjalankan `fill-secrets.sh`).
 
-## Kontrak untuk chart (Orang A)
+## Ketentuan chart
 
 ### Nilai `global.*`
 

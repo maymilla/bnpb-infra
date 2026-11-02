@@ -66,8 +66,8 @@ Infrastruktur, Kubernetes, Kyverno, dan dokumentasi desain untuk BNPB Hazard Gat
 | Deploy pull-based dengan Flux | Git jadi sumber kebenaran, dan CI tidak memegang akses cluster untuk deploy. Flux dipasang OpenTofu, sisanya (policy, HelmRelease, image automation) dibaca Flux dari `deploy/flux/`. `ci/deploy.sh` disimpan sebagai titik mundur. |
 | Policy diterapkan Flux, engine Kyverno oleh OpenTofu | Policy ikut alur Git yang sama dengan aplikasi, dan Kustomization `policies` selesai lebih dulu sebelum `apps-dev`/`apps-prod`. Awalan ACR dan Audit/Deny diisi dari ConfigMap `cluster-vars`. |
 | Image automation hanya untuk dev | Tag `<YYYYMMDD-HHMM>-<sha>` bisa diurutkan menurut waktu. Prod hanya berubah lewat `promote-prod`, jadi yang masuk prod sudah berjalan di dev. |
-| Flux ke GitLab lewat HTTPS + project access token | Port 22 gitlab-edu tertutup dari luar ITB, jadi deploy key (SSH) tidak bisa dipakai dari AKS. Token bot hanya punya `read_repository` dan `write_repository`, dan hanya bot itu yang boleh push langsung ke `main`. |
-| Pod Security Admission `restricted`, warn + audit | Menangkap capability yang tidak di-drop dan seccomp yang tidak diset, yang tidak diperiksa policy Kyverno. Enforce setelah semua chart lolos. |
+| Flux ke GitLab lewat HTTPS + project access token | Port 22 gitlab-edu tertutup dari luar ITB, jadi deploy key (SSH) tidak bisa dipakai dari AKS. Token bot hanya punya `read_repository` dan `write_repository`, dan selain deploy key `promote-prod`, hanya bot itu yang boleh push langsung ke `main`. |
+| Pod Security Admission `restricted`, mode enforce | Menangkap capability yang tidak di-drop dan seccomp yang tidak diset, yang tidak diperiksa policy Kyverno. |
 | NetworkPolicy default-deny ingress | Hanya Traefik yang bisa menjangkau pod aplikasi. Lalu lintas antar-pod dibuka per service oleh chart, seperti jaringan `app-net`/`store-net` di Compose. Ditegakkan Cilium. |
 | Persetujuan prod lewat protected environment | Instance gitlab-edu berlisensi (deployment approval tersedia). Environment `prod` di-protect dengan approval wajib, dan pemicu tidak boleh menyetujui sendiri. |
 | Prod memakai tag yang sama dengan dev | Yang masuk prod sudah lolos di dev, tanpa build ulang. |
@@ -86,11 +86,11 @@ Infrastruktur, Kubernetes, Kyverno, dan dokumentasi desain untuk BNPB Hazard Gat
 | `bnpb-require-min-replicas` | Minimal 1 replika | Deployment, StatefulSet |
 | `bnpb-require-hpa` | Autoscaling | Deployment |
 
-Uji tanpa cluster: `bash policies/test.sh` (butuh Kyverno CLI 1.19.2). Saat ini 179 kasus lolos. Kalau policy atau kasus berubah, jalankan `python3 policies/tests/generate.py` lalu uji ulang.
+Uji tanpa cluster: `bash policies/test.sh` (butuh Kyverno CLI 1.19.2). Kalau policy atau kasus berubah, jalankan `python3 policies/tests/generate.py` lalu uji ulang.
 
 Di cluster, policy diterapkan Flux lewat `policies/kustomization.yaml`: `${ACR_LOGIN_SERVER}` diganti awalan ACR, dan `validationActions` diganti `${POLICY_ACTION}`. Keduanya dari ConfigMap `flux-system/cluster-vars`. File policy tetap berisi `Deny` supaya `kyverno test` menguji penolakan.
 
-**Audit ke Enforce:** ubah `default` variabel `policy_action` di `platform/variables.tf` dari `"Audit"` ke `"Deny"`, lalu merge ke `main`. Job `platform` memperbarui `cluster-vars`, lalu Flux menerapkan ulang policy.
+**Mode policy:** semua policy berjalan dengan `Deny`, sesuai `default` variabel `policy_action` di `platform/variables.tf`. Untuk mengubahnya, ganti nilai itu lalu merge ke `main`. Job `platform` memperbarui `cluster-vars`, lalu Flux menerapkan ulang policy.
 
 ## Pipeline
 
@@ -198,7 +198,7 @@ Kalau laptop berpindah jaringan, cukup ulangi tes PUT. Runner tidak perlu didaft
      kubectl -n flux-system create secret generic gitlab-commit-status --from-literal=token="$STATUS_TOKEN"
      unset GIT_TOKEN STATUS_TOKEN
      ```
-   Kalau SSH ke gitlab-edu terbuka dari AKS, deploy key bisa dipakai sebagai gantinya. Set `TF_VAR_flux_git_url=ssh://git@gitlab-edu.itb.ac.id/if4054-g06-tubes1/bnpb-infra.git`, lalu isi `flux-git-auth` dengan `identity`, `identity.pub`, dan `known_hosts`.
+   Kalau SSH ke gitlab-edu terbuka dari AKS, deploy key bisa dipakai sebagai gantinya. Set `TF_VAR_flux_git_url=ssh://git@gitlab-edu.itb.ac.id/IF4054-2026-T1-13523050-13523058/bnpb-infra.git`, lalu isi `flux-git-auth` dengan `identity`, `identity.pub`, dan `known_hosts`.
 7. **Isi Key Vault** (anggota yang ada di `TF_VAR_secret_admin_object_ids`, di Cloud Shell):
    ```bash
    bash bootstrap/fill-secrets.sh dev
@@ -251,15 +251,15 @@ spec:
 
 initContainers dan Job (`kafka-init`, `mongo-init`) juga wajib non-root, read-only, tanpa privilege escalation, dengan limit dan request CPU, dan image dari ACR. Probe tidak wajib untuk keduanya.
 
-Namespace `bnpb-*` memakai Pod Security Admission `restricted` dalam mode warn + audit. Pod yang melanggar tetap jalan tetapi memunculkan peringatan (`helm`/`kubectl` menampilkan `Warning: would violate PodSecurity "restricted"`). Mode enforce akan dinyalakan setelah semua chart bersih.
+Namespace `bnpb-*` memakai Pod Security Admission `restricted` dalam mode enforce, warn, dan audit. Pod yang melanggar ditolak, dan workload yang melanggar memunculkan peringatan (`helm`/`kubectl` menampilkan `Warning: would violate PodSecurity "restricted"`).
 
 ### NetworkPolicy
 
-Setiap namespace `bnpb-*` punya `default-deny-ingress` dan `allow-from-traefik` (dari `platform/network-policies.tf`, ditegakkan Cilium). Selain dari Traefik, setiap koneksi masuk ke pod harus dibuka NetworkPolicy di chart, mengikuti jaringan di Compose:
+Setiap namespace `bnpb-*` punya `default-deny-ingress`, `default-deny-egress`, dan `allow-from-traefik` (dari `platform/network-policies.tf`, ditegakkan Cilium). Selain dari Traefik, setiap koneksi masuk ke pod harus dibuka NetworkPolicy di chart, mengikuti jaringan di Compose. Koneksi keluar juga dibuka per service di chart:
 
 | Tujuan | Boleh dari |
 | --- | --- |
-| `mongodb` | `aggregator`, Job `mongo-init` |
+| `mongodb` | `aggregator`, `auth-service`, Job `mongo-init` |
 | `kafka` | `aggregator`, `consumer-*`, Job `kafka-init` |
 | `bmkg-mock`, `pvmbg-mock` | `aggregator` |
 | `aggregator` | `client-api` |
